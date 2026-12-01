@@ -1,30 +1,35 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Gemorca Film - Nonton Film Online</title>
   <meta name="description" content="Gemorca Film: tonton film pilihan langsung dari browser, di HP maupun laptop.">
   <meta name="theme-color" content="#0f1013">
   <meta property="og:title" content="Gemorca Film">
   <meta property="og:description" content="Tonton film pilihan langsung dari browser, di HP maupun laptop.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d62839'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='white'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/img/icon-192.png">
 
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20">
 </head>
+
 <body>
 
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
       <a href="#top" class="logo" data-home aria-label="Gemorca Film, ke beranda">
-        <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="currentColor"/>
-          <path d="M12 9l11 7-11 7z" fill="#fff"/>
-        </svg>
+        <img class="logo-mark" src="assets/img/icon-192.png" width="32" height="32" alt="" />
         <span>Gemorca <em>Film</em></span>
       </a>
 
@@ -32,30 +37,40 @@
         <a href="#top" class="nav-link" data-home>Beranda</a>
         <a href="#film" class="nav-link">Film</a>
         <a href="#genre" class="nav-link" id="navGenre">Genre</a>
+        <button type="button" class="nav-link nav-install" id="navInstall" hidden>Pasang Aplikasi</button>
       </nav>
 
       <div class="search" role="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
         </svg>
-        <input type="search" id="searchInput" placeholder="Cari judul atau genre" aria-label="Cari film" autocomplete="off">
+        <input type="search" id="searchInput" placeholder="Cari judul atau genre" aria-label="Cari film"
+          autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"
+          aria-controls="searchSuggest">
+        <ul class="search-suggest" id="searchSuggest" role="listbox" hidden></ul>
       </div>
     </div>
   </header>
 
-  <section class="hero" id="top" aria-label="Film unggulan">
-    <div class="hero-bg" id="heroBg"></div>
+  <section class="hero" id="top" aria-label="Film pilihan">
+    <div class="hero-bg is-active" id="heroBg"></div>
+    <div class="hero-bg" id="heroBgB"></div>
     <div class="container">
-      <div class="hero-inner">
+      <div class="hero-inner" id="heroInner">
         <h1 class="hero-title" id="heroTitle"></h1>
         <p class="hero-meta" id="heroMeta"></p>
         <p class="hero-desc" id="heroDesc"></p>
         <div class="hero-actions">
           <button type="button" class="btn btn-primary" id="heroPlay">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
             Nonton
           </button>
         </div>
+        <div class="hero-dots" id="heroDots" hidden></div>
       </div>
     </div>
   </section>
@@ -65,12 +80,23 @@
       <div class="container">
         <div class="section-head">
           <h2 id="sectionTitle">Semua Film</h2>
-          <span class="count" id="resultCount"></span>
+          <div class="section-tools">
+            <span class="count" id="resultCount"></span>
+            <label class="sort" id="sortBox" hidden>
+              <span class="sort-label">Urutkan</span>
+              <select id="sortSelect">
+                <option value="newest">Tahun terbaru</option>
+                <option value="oldest">Tahun terlama</option>
+                <option value="az">Judul A–Z</option>
+              </select>
+            </label>
+          </div>
         </div>
 
         <div class="chips" id="genre" role="group" aria-label="Filter genre"></div>
 
         <div class="grid" id="movieGrid"></div>
+        <nav class="pagination" id="pagination" aria-label="Navigasi halaman film" hidden></nav>
 
         <div class="empty" id="emptyState" hidden>
           <p class="empty-title" id="emptyTitle">Film tidak ditemukan</p>
@@ -81,35 +107,104 @@
     </section>
   </main>
 
+  <section class="install-card" id="installCard" aria-labelledby="installTitle" hidden>
+    <div class="container install-card__inner">
+      <div class="install-card__text">
+        <h2 class="install-card__title" id="installTitle">Pasang Gemorca Film di layar utama</h2>
+        <p class="install-card__desc" id="installDesc"></p>
+      </div>
+      <button type="button" class="btn btn-primary install-card__btn" id="installCardBtn" hidden>Pasang sekarang</button>
+      <button type="button" class="install-card__close" id="installClose" aria-label="Tutup ajakan pasang aplikasi">&times;</button>
+    </div>
+  </section>
+
   <footer class="site-footer">
-    <div class="container">
-      <p>&copy; <span id="year"></span> Gemorca Film. Hak cipta setiap film milik pemiliknya masing-masing.</p>
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> Gemorca Film. All right reserved.</p>
+      <div class="footer-dev">
+        <img class="footer-dev__photo" src="assets/img/developer.jpg" width="32" height="32" loading="lazy"
+          alt="Foto Mohammad Agill">
+        <span class="footer-dev__text">Dibuat oleh Mohammad Agill</span>
+        <ul class="footer-links" aria-label="Media sosial developer">
+          <li>
+            <a class="footer-link" href="https://www.instagram.com/mohammadagill" target="_blank" rel="noopener noreferrer" aria-label="Instagram Mohammad Agill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a class="footer-link" href="https://t.me/gemorcaa" target="_blank" rel="noopener noreferrer" aria-label="Telegram Gemorca">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M21.5 4L2.5 11.3l6.2 2.2L11 20l3.3-3.9 4.9 3.6L21.5 4z" /><path d="M8.7 13.5L21.5 4" />
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a class="footer-link" href="https://github.com/agill05" target="_blank" rel="noopener noreferrer" aria-label="GitHub agill05">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+              </svg>
+            </a>
+          </li>
+        </ul>
+      </div>
     </div>
   </footer>
 
   <div class="modal" id="playerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
     <div class="modal-backdrop" data-close></div>
     <div class="modal-box">
-      <div class="modal-bar">
-        <h3 id="modalTitle"></h3>
-        <button type="button" class="modal-close" id="modalClose" aria-label="Tutup pemutar video">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18"/>
-          </svg>
-        </button>
-      </div>
       <div class="player-wrap" id="playerWrap">
+        <div class="modal-bar">
+          <h3 id="modalTitle"></h3>
+          <div class="modal-bar__actions">
+            <button type="button" class="modal-fav" id="modalFav" aria-label="Tambah ke favorit" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path
+                  d="M12 20.5s-7.5-4.6-10-9.2C.5 7.8 2.3 4.5 5.8 4c2-.3 3.9.6 5 2.2.2.3.5.4.8.4s.6-.1.8-.4c1.1-1.6 3-2.5 5-2.2 3.5.5 5.3 3.8 3.8 7.3-2.5 4.6-10 9.2-10 9.2z" />
+              </svg>
+            </button>
+            <button type="button" class="modal-share" id="modalShare" aria-label="Bagikan film">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.6" y1="10.5" x2="15.4" y2="6.5" />
+                <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
+              </svg>
+            </button>
+            <button type="button" class="modal-close" id="modalClose" aria-label="Tutup pemutar video">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
+        </div>
         <div class="player">
           <div class="player-host" id="playerHost"></div>
           <button type="button" class="player-surface" id="playerSurface" aria-label="Putar atau jeda video">
             <span class="surface-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z" />
+              </svg>
             </span>
           </button>
           <div class="player-cover" id="playerCover" hidden>
             <button type="button" class="cover-button" id="coverButton" aria-label="Putar video">
-              <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-              <svg class="icon-replay" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+              <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <svg class="icon-replay" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
+              </svg>
             </button>
             <span class="cover-spinner" aria-hidden="true"></span>
           </div>
@@ -117,29 +212,221 @@
         </div>
         <div class="controls" id="playerControls" hidden>
           <button type="button" class="ctrl" id="btnPlay" aria-label="Putar">
-            <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-            <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+            </svg>
           </button>
           <input type="range" class="seek" id="seekBar" min="0" max="1000" value="0" aria-label="Posisi video">
           <span class="time" id="timeLabel">0:00 / 0:00</span>
           <button type="button" class="ctrl" id="btnMute" aria-label="Bisukan">
-            <svg class="i-vol" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-            <svg class="i-muted" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+            <svg class="i-vol" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+            </svg>
+            <svg class="i-muted" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
+            </svg>
           </button>
           <input type="range" class="volume" id="volumeBar" min="0" max="100" value="100" aria-label="Volume">
           <button type="button" class="ctrl" id="btnFullscreen" aria-label="Layar penuh">
-            <svg class="i-fs-on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-            <svg class="i-fs-off" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+            <svg class="i-fs-on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
+            </svg>
+            <svg class="i-fs-off" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z" />
+            </svg>
           </button>
         </div>
       </div>
       <div class="modal-info">
         <p class="modal-meta" id="modalMeta"></p>
         <p class="modal-desc" id="modalDesc"></p>
+        <section class="related" id="modalRelated" aria-labelledby="relatedTitle" hidden>
+          <h4 class="related-title" id="relatedTitle">Film serupa</h4>
+          <ul class="related-list" id="relatedList"></ul>
+        </section>
       </div>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="js/script.js?v=20"></script>
+  <script src="js/status.js?v=20"></script>
+
+  <div class="admin-modal" id="adminModal" hidden>
+  <div class="admin-modal__backdrop" data-admin-close></div>
+  <div class="admin-modal__panel" id="adminPanel" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle" tabindex="-1">
+    
+    <div class="admin-panel-header">
+      <button type="button" class="btn btn-ghost admin-logout-btn" id="adminLogout" hidden title="Keluar Admin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Keluar</span>
+      </button>
+      <button type="button" class="admin-modal__close" id="adminClose" aria-label="Tutup panel admin">×</button>
+    </div>
+
+    <nav class="admin-tabs" id="adminNavTabs" hidden>
+      <button type="button" class="admin-tab is-active" data-tab="list">Daftar Film</button>
+      <button type="button" class="admin-tab" data-tab="settings">Pengaturan Situs</button>
+    </nav>
+
+    <form class="admin-view admin-view--login" id="adminLoginForm" novalidate>
+      <div class="admin-view__head">
+        <h2 id="adminLoginTitle">Masuk Admin</h2>
+      </div>
+      <div class="admin-view__body">
+        <div class="admin-field">
+          <label for="adminPin">PIN Rahasia</label>
+          <div class="admin-pin">
+            <input type="password" id="adminPin" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="adminLoginMsg">
+            <button type="button" class="admin-pin__toggle" id="adminPinToggle" aria-label="Tampilkan PIN" aria-pressed="false">
+              <svg class="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="admin-modal__msg" id="adminLoginMsg" role="alert" hidden></p>
+      </div>
+      <div class="admin-view__foot">
+        <button type="submit" class="btn btn-primary" id="adminLoginSubmit">
+          <span class="btn__spinner" aria-hidden="true"></span>
+          <span class="btn__label">Masuk</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="admin-view" id="adminListView" hidden>
+      <div class="admin-view__head">
+        <h2 id="adminListTitle">Daftar Film</h2>
+        <span class="admin-count" id="adminCount" aria-live="polite"></span>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="admin-search" role="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="adminSearch" placeholder="Cari judul atau genre" aria-label="Cari film di daftar" autocomplete="off">
+        </div>
+        <button type="button" class="btn btn-ghost" id="adminRefreshCache" title="Bersihkan cache data & muat ulang">
+          🔄 Refresh Data
+        </button>
+      </div>
+
+      <div class="admin-quick-filters">
+        <button type="button" class="admin-chip is-active" data-filter="all">Semua</button>
+        <button type="button" class="admin-chip" data-filter="soon">Segera Hadir</button>
+      </div>
+
+      <div class="admin-view__body admin-view__body--list" id="adminList"></div>
+
+      <div class="admin-pagination" id="adminPagination"></div>
+
+      <div class="admin-view__foot">
+        <button type="button" class="btn btn-primary" id="adminAddNew">+ Tambah Film</button>
+      </div>
+    </div>
+
+    <form class="admin-view" id="adminSettingsView" hidden novalidate>
+      <div class="admin-view__head">
+        <h2 id="adminSettingsTitle">Pengaturan Situs</h2>
+      </div>
+      <div class="admin-view__body">
+        <div class="admin-grid">
+          <label class="admin-check admin-field--full">
+            <input type="checkbox" id="cfgMaintenance"> Aktifkan mode pemeliharaan (pengunjung melihat halaman pemeliharaan)
+          </label>
+          <div class="admin-field admin-field--full">
+            <label for="cfgPesan">Pesan Pemeliharaan</label>
+            <textarea id="cfgPesan" rows="3" placeholder="Kosongkan untuk pesan standar"></textarea>
+          </div>
+          <div class="admin-field admin-field--full">
+            <label for="cfgEstimasi">Perkiraan Selesai (WITA)</label>
+            <input type="datetime-local" id="cfgEstimasi">
+          </div>
+          <div class="admin-field admin-field--full">
+            <label for="cfgPengumuman">Pengumuman untuk Pengunjung</label>
+            <input type="text" id="cfgPengumuman" placeholder="mis. Film baru akan hadir Jumat pukul 20.00 WITA">
+            <span class="admin-hint">Kosongkan untuk menyembunyikan banner pengumuman.</span>
+          </div>
+        </div>
+      </div>
+      <div class="admin-view__foot">
+        <button type="submit" class="btn btn-primary" id="cfgSubmit">
+          <span class="btn__spinner" aria-hidden="true"></span>
+          <span class="btn__label">Simpan Pengaturan</span>
+        </button>
+      </div>
+    </form>
+
+    <form class="admin-view" id="adminForm" hidden autocomplete="off" novalidate>
+      <div class="admin-view__head">
+        <h2 id="adminFormTitle">Tambah Film</h2>
+      </div>
+      <input type="hidden" id="adminRow" value="">
+      <div class="admin-view__body">
+        <div class="admin-grid">
+          <div class="admin-field admin-field--full">
+            <label for="adminVideo">URL Video</label>
+            <input type="url" id="adminVideo" inputmode="url">
+            <span class="admin-hint">Tautan https dari YouTube atau Google Drive. Boleh kosong jika status "Segera hadir".</span>
+          </div>
+          <div class="admin-field">
+            <label for="adminStatus">Status</label>
+            <select id="adminStatus">
+              <option value="">Tayang</option>
+              <option value="segera">Segera hadir</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="adminRilis">Tanggal rilis (untuk Segera hadir)</label>
+            <input type="datetime-local" id="adminRilis">
+          </div>
+          <div class="admin-field">
+            <label for="adminJudul">Judul</label>
+            <input type="text" id="adminJudul">
+          </div>
+          <div class="admin-field">
+            <label for="adminGenreEntry">Genre</label>
+            <div class="tag-input" id="adminGenreTagInput">
+              <div class="tag-input__tags" id="adminGenreTags"></div>
+              <input type="text" id="adminGenreEntry" placeholder="Ketik genre, Enter untuk tambah" autocomplete="off">
+              <ul class="tag-input__suggest" id="adminGenreSuggest" role="listbox" hidden></ul>
+            </div>
+            <input type="hidden" id="adminGenre">
+          </div>
+          <div class="admin-field">
+            <label for="adminTahun">Tahun</label>
+            <input type="number" id="adminTahun" inputmode="numeric" min="1900" step="1">
+          </div>
+          <div class="admin-field">
+            <label for="adminPoster">URL Poster</label>
+            <input type="url" id="adminPoster" inputmode="url">
+          </div>
+          <div class="admin-poster-preview admin-field--full" id="adminPosterPreview" hidden>
+            <img id="adminPosterImg" alt="Pratinjau poster" referrerpolicy="no-referrer">
+            <span>Pratinjau poster</span>
+          </div>
+          <div class="admin-field admin-field--full">
+            <label for="adminDeskripsi">Deskripsi / Sinopsis</label>
+            <textarea id="adminDeskripsi" rows="3"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="admin-view__foot">
+        <button type="button" class="btn btn-ghost" id="adminCancel">Batal</button>
+        <button type="submit" class="btn btn-primary" id="adminSubmit">
+          <span class="btn__spinner" aria-hidden="true"></span>
+          <span class="btn__label">Simpan</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+  <script src="js/admin.js?v=20"></script>
 </body>
+
 </html>
