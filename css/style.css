@@ -1661,37 +1661,6 @@ textarea {
   aspect-ratio: auto;
 }
 
-@media (orientation: portrait) {
-  .player-wrap.is-moviebox:fullscreen .player,
-  .player-wrap.is-moviebox:-webkit-full-screen .player {
-    flex: 0 0 auto;
-    aspect-ratio: 16 / 8.9;
-  }
-}
-
-@media (orientation: landscape) {
-  .player-wrap.is-external:fullscreen .modal-bar,
-  .player-wrap.is-external:-webkit-full-screen .modal-bar {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: auto;
-    padding: 0.4rem 0.5rem;
-    background: transparent;
-  }
-
-  .player-wrap.is-external:fullscreen .modal-bar h3,
-  .player-wrap.is-external:-webkit-full-screen .modal-bar h3 {
-    display: none;
-  }
-
-  .player-wrap.is-moviebox:fullscreen .player-host iframe,
-  .player-wrap.is-moviebox:-webkit-full-screen .player-host iframe {
-    top: -64px;
-    height: calc(100% + 64px);
-  }
-}
-
 .player {
   --yt-strip: 2.75rem;
   position: relative;
@@ -3220,7 +3189,6 @@ textarea {
 }
 
 .player-wrap .modal-close,
-.player-wrap .modal-fullscreen,
 .player-wrap .modal-fav,
 .player-wrap .modal-share {
   width: 40px;
@@ -3230,30 +3198,7 @@ textarea {
   color: #fff;
 }
 
-.player-wrap .modal-fullscreen {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.player-wrap .modal-fullscreen[hidden] {
-  display: none;
-}
-
-.player-wrap .modal-fullscreen svg {
-  width: 20px;
-  height: 20px;
-}
-
-.player-wrap.is-fullscreen .modal-fullscreen .i-fs-on,
-.player-wrap:not(.is-fullscreen) .modal-fullscreen .i-fs-off {
-  display: none;
-}
-
 .player-wrap .modal-close:hover,
-.player-wrap .modal-fullscreen:hover,
 .player-wrap .modal-fav:hover,
 .player-wrap .modal-share:hover {
   background: rgba(255, 255, 255, 0.16);
@@ -3332,16 +3277,16 @@ textarea {
   }
 
   .player-wrap.is-moviebox .player {
-    aspect-ratio: 16 / 8.9;
+    aspect-ratio: 16 / 8.95;
     height: auto;
     min-height: 0;
   }
 
-  .player-wrap.is-moviebox .player-host iframe {
-    width: 106%;
-    height: calc(106% + 114px);
-    top: -108px;
-    transform: scale(0.9434);
+  .player-wrap.is-moviebox .player-host iframe:not(:fullscreen) {
+    width: 108%;
+    height: calc(108% + 130px);
+    top: -116px;
+    transform: scale(0.9259);
     transform-origin: top left;
   }
 }

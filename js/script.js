@@ -36,7 +36,6 @@ let FILMS = [];
   const mobileInstall = $("#mobileInstall");
   const modal = $("#playerModal");
   const modalClose = $("#modalClose");
-  const modalFullscreen = $("#modalFullscreen");
   const modalFav = $("#modalFav");
   const modalShare = $("#modalShare");
   const modalMeta = $("#modalMeta");
@@ -920,25 +919,7 @@ let FILMS = [];
     return document.fullscreenElement || document.webkitFullscreenElement || null;
   }
 
-  function lockLandscape() {
-    try {
-      if (screen.orientation && typeof screen.orientation.lock === "function") {
-        const p = screen.orientation.lock("landscape");
-        if (p && typeof p.catch === "function") p.catch(() => { });
-      }
-    } catch (e) { }
-  }
-
-  function unlockOrientation() {
-    try {
-      if (screen.orientation && typeof screen.orientation.unlock === "function") {
-        screen.orientation.unlock();
-      }
-    } catch (e) { }
-  }
-
   function exitFullscreen() {
-    unlockOrientation();
     if (!fullscreenElement() || !exitFullscreenFn) return;
     const result = exitFullscreenFn.call(document);
     if (result && typeof result.catch === "function") result.catch(() => { });
@@ -951,11 +932,7 @@ let FILMS = [];
       return;
     }
     const result = requestFullscreenFn.call(playerWrap);
-    if (result && typeof result.then === "function") {
-      result.then(lockLandscape).catch(() => { });
-    } else {
-      lockLandscape();
-    }
+    if (result && typeof result.catch === "function") result.catch(() => { });
   }
 
   function loadYouTubeApi() {
@@ -1004,7 +981,6 @@ let FILMS = [];
     playerCover.hidden = true;
     playerSurface.hidden = false;
     controls.hidden = true;
-    if (modalFullscreen) modalFullscreen.hidden = true;
     seekBar.value = "0";
     seekBar.style.setProperty("--progress", "0%");
     timeLabel.textContent = "0:00 / 0:00";
@@ -1076,7 +1052,6 @@ let FILMS = [];
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
     if (!isDrive) {
       playerWrap.classList.add("is-external");
-      if (modalFullscreen) modalFullscreen.hidden = !requestFullscreenFn;
       if (isMoviebox) {
         playerWrap.classList.add("is-moviebox");
         iframe.scrolling = "no";
@@ -1556,7 +1531,6 @@ let FILMS = [];
   btnPlay.addEventListener("click", togglePlay);
   btnMute.addEventListener("click", toggleMute);
   btnFullscreen.addEventListener("click", toggleFullscreen);
-  if (modalFullscreen) modalFullscreen.addEventListener("click", toggleFullscreen);
   btnFullscreen.hidden = !requestFullscreenFn;
 
   coverButton.addEventListener("click", () => {
@@ -1586,9 +1560,7 @@ let FILMS = [];
   volumeBar.addEventListener("input", () => setVolume(Number(volumeBar.value)));
 
   const syncFullscreenClass = () => {
-    const active = fullscreenElement() === playerWrap;
-    playerWrap.classList.toggle("is-fullscreen", active);
-    if (!active) unlockOrientation();
+    playerWrap.classList.toggle("is-fullscreen", fullscreenElement() === playerWrap);
   };
   document.addEventListener("fullscreenchange", syncFullscreenClass);
   document.addEventListener("webkitfullscreenchange", syncFullscreenClass);
