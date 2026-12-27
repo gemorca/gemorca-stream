@@ -250,6 +250,15 @@ let FILMS = [];
     return "";
   }
 
+  function isDriveUrl(raw) {
+    try {
+      const u = new URL(String(raw).trim());
+      return u.protocol === "https:" && u.hostname.replace(/^www\./, "") === "drive.google.com";
+    } catch (e) {
+      return false;
+    }
+  }
+
   function buildEmbedUrl(raw) {
     let url;
     try {
@@ -271,7 +280,7 @@ let FILMS = [];
       url.pathname = url.pathname.replace(/\/(view|edit)$/, "/preview");
       return url.toString();
     }
-    return "";
+    return url.toString();
   }
 
   window.GemorcaVideo = { buildEmbedUrl: buildEmbedUrl, youtubeId: youtubeId };
@@ -1012,7 +1021,8 @@ let FILMS = [];
       return;
     }
 
-    if (isMobileDevice()) {
+    const isDrive = isDriveUrl(film.videoEmbedUrl);
+    if (isDrive && isMobileDevice()) {
       showDriveRedirect(film.videoEmbedUrl);
       return;
     }
@@ -1029,9 +1039,14 @@ let FILMS = [];
       "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
     iframe.allowFullscreen = true;
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    if (!isDrive) {
+      iframe.sandbox = "allow-scripts allow-same-origin allow-forms allow-presentation";
+    }
 
     playerHost.appendChild(iframe);
-    playerHost.appendChild(buildDriveLinkBlocker());
+    if (isDrive) {
+      playerHost.appendChild(buildDriveLinkBlocker());
+    }
   }
 
   function lockIframe() {
