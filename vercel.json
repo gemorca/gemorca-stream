@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/panel-agil",
+      "destination": "/index.html"
+    }
+  ]
+}

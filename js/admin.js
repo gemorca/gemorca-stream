@@ -4,9 +4,9 @@
     var WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxH2gkvlnwA_g0KXvMh1rS9TBh99v_Qe494pxUR7VOWS5CulTqQqQaZZNcJOJHppe2T9w/exec";
     var REQUEST_TIMEOUT_MS = 45000;
     var MIN_YEAR = 1900;
-    var TRUE_VALUES = ["ya", "yes", "true", "1", "x"];
-    var VIEW_TITLES = { login: "adminLoginTitle", list: "adminListTitle", settings: "adminSettingsTitle", form: "adminFormTitle" };
+    var VIEW_TITLES = { login: "adminLoginTitle", list: "adminListTitle", form: "adminFormTitle" };
     var SESSION_PIN_KEY = "gemorcafilm_admin_pin";
+    var ADMIN_PATH = "/panel-agil";
     var ITEMS_PER_PAGE = 10;
 
     function byId(id) {
@@ -17,8 +17,6 @@
     var panel = byId("adminPanel");
     var closeBtn = byId("adminClose");
     var logoutBtn = byId("adminLogout");
-    var navTabs = byId("adminNavTabs");
-    var logo = document.querySelector(".logo[data-home]");
 
     var loginForm = byId("adminLoginForm");
     var loginMsg = byId("adminLoginMsg");
@@ -33,13 +31,6 @@
     var refreshCacheBtn = byId("adminRefreshCache");
     var addNewBtn = byId("adminAddNew");
     var paginationBox = byId("adminPagination");
-
-    var settingsView = byId("adminSettingsView");
-    var cfgMaintenance = byId("cfgMaintenance");
-    var cfgPesan = byId("cfgPesan");
-    var cfgEstimasi = byId("cfgEstimasi");
-    var cfgPengumuman = byId("cfgPengumuman");
-    var cfgSubmit = byId("cfgSubmit");
 
     var form = byId("adminForm");
     var formTitle = byId("adminFormTitle");
@@ -56,7 +47,7 @@
     var posterInput = byId("adminPoster");
     var deskripsiInput = byId("adminDeskripsi");
     var statusInput = byId("adminStatus");
-    var rilisInput = byId("adminRilis");
+    var statusHint = byId("adminStatusHint");
     var posterPreview = byId("adminPosterPreview");
     var posterImg = byId("adminPosterImg");
 
@@ -302,11 +293,9 @@
         currentView = view;
         loginForm.hidden = view !== "login";
         listView.hidden = view !== "list";
-        settingsView.hidden = view !== "settings";
         form.hidden = view !== "form";
 
         logoutBtn.hidden = view === "login";
-        navTabs.hidden = view === "login" || view === "form";
 
         modal.classList.toggle("is-wide", view !== "login");
         panel.setAttribute("aria-labelledby", VIEW_TITLES[view]);
@@ -314,14 +303,6 @@
         if (view === "login") {
             pinInput.focus();
             return;
-        }
-
-        navTabs.querySelectorAll(".admin-tab").forEach(function (tab) {
-            tab.classList.toggle("is-active", tab.dataset.tab === view);
-        });
-
-        if (view === "settings") {
-            loadSettingsView();
         }
 
         var title = byId(VIEW_TITLES[view]);
@@ -342,13 +323,6 @@
     }
 
     logoutBtn.addEventListener("click", logoutAdmin);
-
-    navTabs.addEventListener("click", function (e) {
-        var tab = e.target.closest(".admin-tab");
-        if (tab && tab.dataset.tab) {
-            showView(tab.dataset.tab);
-        }
-    });
 
     function focusables() {
         var selector =
@@ -396,7 +370,7 @@
     function setPinVisible(visible) {
         pinInput.type = visible ? "text" : "password";
         pinToggle.setAttribute("aria-pressed", visible ? "true" : "false");
-        pinToggle.setAttribute("aria-label", visible ? "Sembunyikan PIN" : "Tampilkan PIN");
+        pinToggle.setAttribute("aria-label", visible ? "Sembunyikan password" : "Tampilkan password");
         pinToggle.classList.toggle("is-on", visible);
     }
 
@@ -434,6 +408,9 @@
     function closeAdmin() {
         modal.hidden = true;
         document.body.classList.remove("no-scroll");
+        if (window.location.pathname === ADMIN_PATH && window.history && typeof window.history.replaceState === "function") {
+            window.history.replaceState(null, "", "/");
+        }
         if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
         lastFocus = null;
     }
@@ -525,13 +502,23 @@
         var titleBox = el("div", "admin-list__titlebox");
         titleBox.appendChild(el("span", "admin-list__title", name));
 
-        var statusBtn = el("button", "admin-quick-btn" + (isSoon(item) ? " is-active" : ""), isSoon(item) ? "⚡ Segera" : "Tayang");
-        statusBtn.type = "button";
-        statusBtn.setAttribute("aria-label", "Toggle status tayang/segera untuk " + name);
-        statusBtn.addEventListener("click", function () {
-            quickToggle(item, "status", isSoon(item) ? "" : "segera", statusBtn);
-        });
-        titleBox.appendChild(statusBtn);
+        if (isSoon(item)) {
+            var statusBtn = el("button", "admin-quick-btn is-active", "⚡ Segera");
+            statusBtn.type = "button";
+            statusBtn.setAttribute("aria-label", "Ubah film " + name + " menjadi Tayang");
+            statusBtn.addEventListener("click", function () {
+                if (isValidVideo(item.video)) {
+                    quickToggle(item, "status", "", statusBtn);
+                } else {
+                    openForm(item);
+                    videoInput.focus();
+                    toast("info", "Isi URL Video", "Masukkan URL video untuk menayangkan film ini.");
+                }
+            });
+            titleBox.appendChild(statusBtn);
+        } else {
+            titleBox.appendChild(el("span", "admin-quick-btn", "Tayang"));
+        }
 
         tdTitle.appendChild(titleBox);
         tr.appendChild(tdTitle);
@@ -787,55 +774,6 @@
         });
     }
 
-    function loadSettingsView() {
-        requestRetry(null, { action: "config", pin: currentPin })
-            .then(function (data) {
-                if (!data.ok) throw serverFail(data.error || "Gagal memuat pengaturan.");
-                var cfg = data.config || {};
-                cfgMaintenance.checked = isMaintenanceOn(cfg);
-                cfgPesan.value = cfg.pesan || "";
-                cfgEstimasi.value = formatForPicker(cfg.estimasi);
-                cfgPengumuman.value = cfg.pengumuman || "";
-            })
-            .catch(function (err) {
-                toast("error", "Gagal memuat pengaturan", errMessage(err));
-            });
-    }
-
-    settingsView.addEventListener("submit", function (e) {
-        e.preventDefault();
-        if (cfgMaintenance.checked && isPastEstimate(cfgEstimasi.value)) {
-            Dialog.fire({
-                icon: "warning",
-                title: "Periksa estimasi",
-                text: "Perkiraan selesai sudah lewat. Ubah ke waktu yang akan datang atau kosongkan."
-            });
-            return;
-        }
-
-        var payload = {
-            pin: currentPin,
-            action: "setconfig",
-            maintenance: cfgMaintenance.checked,
-            pesan: cfgPesan.value.trim(),
-            estimasi: cfgEstimasi.value.trim(),
-            pengumuman: cfgPengumuman.value.trim()
-        };
-
-        setLoading(cfgSubmit, true, "Menyimpan...");
-        requestRetry(null, payload)
-            .then(function (data) {
-                if (!data.ok) throw serverFail(data.error || "Pengaturan gagal disimpan.");
-                toast("success", "Pengaturan disimpan", "Pengunjung melihat perubahan dalam sekitar 1 menit.");
-            })
-            .catch(function (err) {
-                toast("error", "Gagal menyimpan", errMessage(err));
-            })
-            .finally(function () {
-                setLoading(cfgSubmit, false, "Simpan Pengaturan");
-            });
-    });
-
     function readForm() {
         return {
             video: videoInput.value.trim(),
@@ -844,9 +782,29 @@
             tahun: tahunInput.value.trim(),
             poster: posterInput.value.trim(),
             deskripsi: deskripsiInput.value.trim(),
-            status: statusInput.value === "segera" ? "segera" : "",
-            rilis: rilisInput.value.trim()
+            status: statusInput.value === "segera" ? "segera" : ""
         };
+    }
+
+    function syncStatusLock() {
+        var wasReleased = editingOriginal && !isSoon(editingOriginal);
+        if (wasReleased) {
+            statusInput.value = "";
+            statusInput.disabled = true;
+            statusHint.textContent = "Status terkunci pada Tayang karena film sudah tayang.";
+            statusHint.hidden = false;
+            return;
+        }
+        if (isValidVideo(videoInput.value)) {
+            statusInput.value = "";
+            statusInput.disabled = true;
+            statusHint.textContent = "Status otomatis menjadi Tayang karena URL video diisi.";
+            statusHint.hidden = false;
+            return;
+        }
+        statusInput.disabled = false;
+        statusHint.textContent = "";
+        statusHint.hidden = true;
     }
 
     function serializeForm() {
@@ -1001,7 +959,6 @@
             posterInput.value = item.poster || "";
             deskripsiInput.value = item.deskripsi || "";
             statusInput.value = isSoon(item) ? "segera" : "";
-            rilisInput.value = formatForPicker(item.rilis);
             editingOriginal = item;
             updatePosterPreview();
         } else {
@@ -1009,6 +966,7 @@
             rowInput.value = "";
             setGenreTags([]);
         }
+        syncStatusLock();
         formSnapshot = serializeForm();
         showView("form");
     }
@@ -1132,29 +1090,15 @@
             });
     });
 
-    if (logo) {
-        var clickCount = 0;
-        var clickTimer = null;
-        logo.addEventListener(
-            "click",
-            function (e) {
-                clickCount++;
-                if (clickCount === 1) {
-                    clickTimer = setTimeout(function () {
-                        clickCount = 0;
-                    }, 2000);
-                }
-                if (clickCount >= 5) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    clickCount = 0;
-                    clearTimeout(clickTimer);
-                    openAdmin();
-                }
-            },
-            true
-        );
+    if (window.location.pathname === ADMIN_PATH) {
+        openAdmin();
     }
+
+    window.addEventListener("popstate", function () {
+        if (window.location.pathname === ADMIN_PATH && modal.hidden) {
+            openAdmin();
+        }
+    });
 
     closeBtn.addEventListener("click", requestClose);
     modal.addEventListener("click", function (e) {
@@ -1179,7 +1123,7 @@
         var pin = pinInput.value.trim();
         hideLoginMsg();
         if (!pin) {
-            showLoginMsg("Isi PIN terlebih dahulu.");
+            showLoginMsg("Isi password terlebih dahulu.");
             pinInput.focus();
             return;
         }
@@ -1206,7 +1150,7 @@
                     showView("list");
                     loadList();
                 } else {
-                    showLoginMsg(data.error || "PIN salah. Periksa lalu coba lagi.");
+                    showLoginMsg(data.error || "Password salah. Periksa lalu coba lagi.");
                 }
             })
             .catch(function () {
@@ -1230,6 +1174,7 @@
         openForm(null);
     });
     cancelBtn.addEventListener("click", leaveForm);
+    videoInput.addEventListener("input", syncStatusLock);
 
     posterInput.addEventListener("input", function () {
         clearTimeout(previewTimer);

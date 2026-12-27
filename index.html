@@ -253,8 +253,7 @@
     </div>
   </div>
 
-  <script src="js/script.js?v=20"></script>
-  <script src="js/status.js?v=20"></script>
+  <script src="js/script.js?v=21"></script>
 
   <div class="admin-modal" id="adminModal" hidden>
   <div class="admin-modal__backdrop" data-admin-close></div>
@@ -268,21 +267,16 @@
       <button type="button" class="admin-modal__close" id="adminClose" aria-label="Tutup panel admin">×</button>
     </div>
 
-    <nav class="admin-tabs" id="adminNavTabs" hidden>
-      <button type="button" class="admin-tab is-active" data-tab="list">Daftar Film</button>
-      <button type="button" class="admin-tab" data-tab="settings">Pengaturan Situs</button>
-    </nav>
-
     <form class="admin-view admin-view--login" id="adminLoginForm" novalidate>
       <div class="admin-view__head">
         <h2 id="adminLoginTitle">Masuk Admin</h2>
       </div>
       <div class="admin-view__body">
         <div class="admin-field">
-          <label for="adminPin">PIN Rahasia</label>
+          <label for="adminPin">Password Admin</label>
           <div class="admin-pin">
-            <input type="password" id="adminPin" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="adminLoginMsg">
-            <button type="button" class="admin-pin__toggle" id="adminPinToggle" aria-label="Tampilkan PIN" aria-pressed="false">
+            <input type="password" id="adminPin" autocomplete="current-password" autocapitalize="off" spellcheck="false" required aria-describedby="adminLoginMsg">
+            <button type="button" class="admin-pin__toggle" id="adminPinToggle" aria-label="Tampilkan password" aria-pressed="false">
               <svg class="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
               <svg class="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>
             </button>
@@ -328,38 +322,6 @@
       </div>
     </div>
 
-    <form class="admin-view" id="adminSettingsView" hidden novalidate>
-      <div class="admin-view__head">
-        <h2 id="adminSettingsTitle">Pengaturan Situs</h2>
-      </div>
-      <div class="admin-view__body">
-        <div class="admin-grid">
-          <label class="admin-check admin-field--full">
-            <input type="checkbox" id="cfgMaintenance"> Aktifkan mode pemeliharaan (pengunjung melihat halaman pemeliharaan)
-          </label>
-          <div class="admin-field admin-field--full">
-            <label for="cfgPesan">Pesan Pemeliharaan</label>
-            <textarea id="cfgPesan" rows="3" placeholder="Kosongkan untuk pesan standar"></textarea>
-          </div>
-          <div class="admin-field admin-field--full">
-            <label for="cfgEstimasi">Perkiraan Selesai (WITA)</label>
-            <input type="datetime-local" id="cfgEstimasi">
-          </div>
-          <div class="admin-field admin-field--full">
-            <label for="cfgPengumuman">Pengumuman untuk Pengunjung</label>
-            <input type="text" id="cfgPengumuman" placeholder="mis. Film baru akan hadir Jumat pukul 20.00 WITA">
-            <span class="admin-hint">Kosongkan untuk menyembunyikan banner pengumuman.</span>
-          </div>
-        </div>
-      </div>
-      <div class="admin-view__foot">
-        <button type="submit" class="btn btn-primary" id="cfgSubmit">
-          <span class="btn__spinner" aria-hidden="true"></span>
-          <span class="btn__label">Simpan Pengaturan</span>
-        </button>
-      </div>
-    </form>
-
     <form class="admin-view" id="adminForm" hidden autocomplete="off" novalidate>
       <div class="admin-view__head">
         <h2 id="adminFormTitle">Tambah Film</h2>
@@ -367,22 +329,6 @@
       <input type="hidden" id="adminRow" value="">
       <div class="admin-view__body">
         <div class="admin-grid">
-          <div class="admin-field admin-field--full">
-            <label for="adminVideo">URL Video</label>
-            <input type="url" id="adminVideo" inputmode="url">
-            <span class="admin-hint">Tautan https dari YouTube atau Google Drive. Boleh kosong jika status "Segera hadir".</span>
-          </div>
-          <div class="admin-field">
-            <label for="adminStatus">Status</label>
-            <select id="adminStatus">
-              <option value="">Tayang</option>
-              <option value="segera">Segera hadir</option>
-            </select>
-          </div>
-          <div class="admin-field">
-            <label for="adminRilis">Tanggal rilis (untuk Segera hadir)</label>
-            <input type="datetime-local" id="adminRilis">
-          </div>
           <div class="admin-field">
             <label for="adminJudul">Judul</label>
             <input type="text" id="adminJudul">
@@ -409,8 +355,21 @@
             <span>Pratinjau poster</span>
           </div>
           <div class="admin-field admin-field--full">
+            <label for="adminVideo">URL Video</label>
+            <input type="url" id="adminVideo" inputmode="url">
+            <span class="admin-hint">Tautan https dari YouTube atau Google Drive. Opsional jika status "Segera Hadir".</span>
+          </div>
+          <div class="admin-field admin-field--full">
             <label for="adminDeskripsi">Deskripsi / Sinopsis</label>
             <textarea id="adminDeskripsi" rows="3"></textarea>
+          </div>
+          <div class="admin-field admin-field--full">
+            <label for="adminStatus">Status</label>
+            <select id="adminStatus">
+              <option value="">Tayang</option>
+              <option value="segera">Segera Hadir</option>
+            </select>
+            <span class="admin-hint" id="adminStatusHint" hidden></span>
           </div>
         </div>
       </div>
@@ -426,7 +385,7 @@
 </div>
 
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
-  <script src="js/admin.js?v=20"></script>
+  <script src="js/admin.js?v=21"></script>
 </body>
 
 </html>
