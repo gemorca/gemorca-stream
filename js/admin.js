@@ -1090,6 +1090,8 @@
             });
     });
 
+    buildSwal();
+
     if (window.location.pathname === ADMIN_PATH) {
         openAdmin();
     }
@@ -1232,6 +1234,4 @@
     document.addEventListener("click", function (e) {
         if (!e.target.closest("#adminGenreTagInput")) closeGenreSuggestions();
     });
-
-    buildSwal();
 })();
