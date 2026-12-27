@@ -3338,11 +3338,15 @@ textarea {
 }
 
 @media (min-width: 600px) {
+  .player-wrap.is-moviebox .player {
+    aspect-ratio: 16 / 8.95;
+  }
+
   .player-wrap.is-moviebox .player-host iframe:not(:fullscreen) {
-    top: -150px;
+    top: -120px;
     left: -28px;
     width: calc(133.3333% + 56px);
-    height: calc(100% + 240px);
+    height: calc(100% + 220px);
   }
 }
 
