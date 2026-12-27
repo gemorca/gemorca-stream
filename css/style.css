@@ -3189,6 +3189,7 @@ textarea {
 }
 
 .player-wrap .modal-close,
+.player-wrap .modal-fullscreen,
 .player-wrap .modal-fav,
 .player-wrap .modal-share {
   width: 40px;
@@ -3198,7 +3199,30 @@ textarea {
   color: #fff;
 }
 
+.player-wrap .modal-fullscreen {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.player-wrap .modal-fullscreen[hidden] {
+  display: none;
+}
+
+.player-wrap .modal-fullscreen svg {
+  width: 20px;
+  height: 20px;
+}
+
+.player-wrap.is-fullscreen .modal-fullscreen .i-fs-on,
+.player-wrap:not(.is-fullscreen) .modal-fullscreen .i-fs-off {
+  display: none;
+}
+
 .player-wrap .modal-close:hover,
+.player-wrap .modal-fullscreen:hover,
 .player-wrap .modal-fav:hover,
 .player-wrap .modal-share:hover {
   background: rgba(255, 255, 255, 0.16);
@@ -3277,14 +3301,14 @@ textarea {
   }
 
   .player-wrap.is-moviebox .player {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9.3;
     height: auto;
     min-height: 0;
   }
 
   .player-wrap.is-moviebox .player-host iframe {
-    top: -112px;
-    height: calc(100% + 112px);
+    top: -114px;
+    height: calc(100% + 114px);
   }
 }
 

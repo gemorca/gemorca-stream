@@ -36,6 +36,7 @@ let FILMS = [];
   const mobileInstall = $("#mobileInstall");
   const modal = $("#playerModal");
   const modalClose = $("#modalClose");
+  const modalFullscreen = $("#modalFullscreen");
   const modalFav = $("#modalFav");
   const modalShare = $("#modalShare");
   const modalMeta = $("#modalMeta");
@@ -981,6 +982,7 @@ let FILMS = [];
     playerCover.hidden = true;
     playerSurface.hidden = false;
     controls.hidden = true;
+    if (modalFullscreen) modalFullscreen.hidden = true;
     seekBar.value = "0";
     seekBar.style.setProperty("--progress", "0%");
     timeLabel.textContent = "0:00 / 0:00";
@@ -1052,6 +1054,7 @@ let FILMS = [];
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
     if (!isDrive) {
       playerWrap.classList.add("is-external");
+      if (modalFullscreen) modalFullscreen.hidden = !requestFullscreenFn;
       if (isMoviebox) {
         playerWrap.classList.add("is-moviebox");
         iframe.scrolling = "no";
@@ -1531,6 +1534,7 @@ let FILMS = [];
   btnPlay.addEventListener("click", togglePlay);
   btnMute.addEventListener("click", toggleMute);
   btnFullscreen.addEventListener("click", toggleFullscreen);
+  if (modalFullscreen) modalFullscreen.addEventListener("click", toggleFullscreen);
   btnFullscreen.hidden = !requestFullscreenFn;
 
   coverButton.addEventListener("click", () => {
