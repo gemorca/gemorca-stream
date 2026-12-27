@@ -259,6 +259,16 @@ let FILMS = [];
     }
   }
 
+  function isMovieboxUrl(raw) {
+    try {
+      const u = new URL(String(raw).trim());
+      const host = u.hostname.replace(/^www\./, "");
+      return u.protocol === "https:" && (host === "movieboxonline.net" || host.endsWith(".movieboxonline.net"));
+    } catch (e) {
+      return false;
+    }
+  }
+
   function buildEmbedUrl(raw) {
     let url;
     try {
@@ -965,7 +975,7 @@ let FILMS = [];
     player.film = null;
     playerHost.textContent = "";
     playerHost.classList.remove("is-yt");
-    playerWrap.classList.remove("is-playing", "is-paused", "is-muted", "ui-on", "is-external");
+    playerWrap.classList.remove("is-playing", "is-paused", "is-muted", "ui-on", "is-external", "is-moviebox");
     playerError.hidden = true;
     playerError.textContent = "";
     playerCover.hidden = true;
@@ -1022,6 +1032,7 @@ let FILMS = [];
     }
 
     const isDrive = isDriveUrl(film.videoEmbedUrl);
+    const isMoviebox = isMovieboxUrl(film.videoEmbedUrl);
     if (isDrive && isMobileDevice()) {
       showDriveRedirect(film.videoEmbedUrl);
       return;
@@ -1041,6 +1052,10 @@ let FILMS = [];
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
     if (!isDrive) {
       playerWrap.classList.add("is-external");
+      if (isMoviebox) {
+        playerWrap.classList.add("is-moviebox");
+        iframe.scrolling = "no";
+      }
       iframe.sandbox = "allow-scripts allow-same-origin allow-forms allow-presentation";
     }
 

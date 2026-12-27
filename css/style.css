@@ -3275,6 +3275,17 @@ textarea {
     height: min(62dvh, 520px);
     min-height: 320px;
   }
+
+  .player-wrap.is-moviebox .player {
+    aspect-ratio: 16 / 10;
+    height: auto;
+    min-height: 0;
+  }
+
+  .player-wrap.is-moviebox .player-host iframe {
+    top: -112px;
+    height: calc(100% + 112px);
+  }
 }
 
 .player-wrap.is-external .modal-bar {
