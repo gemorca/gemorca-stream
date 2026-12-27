@@ -21,7 +21,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=31">
+  <link rel="stylesheet" href="css/style.css?v=32">
 </head>
 
 <body>
@@ -87,6 +87,14 @@
   <main>
     <section class="section" id="film">
       <div class="container">
+        <div class="history-section" id="historySection" hidden>
+          <div class="history-head">
+            <h2 class="history-title">Terakhir Ditonton</h2>
+            <button type="button" class="history-clear" id="historyClear">Bersihkan</button>
+          </div>
+          <ul class="history-list" id="historyList"></ul>
+        </div>
+
         <div class="section-head">
           <h2 id="sectionTitle">Semua Film</h2>
           <div class="section-tools">
@@ -215,8 +223,12 @@
                   d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
               </svg>
             </button>
-            <span class="cover-spinner" aria-hidden="true"></span>
+            <div class="cover-loading">
+              <span class="cover-spinner" aria-hidden="true"></span>
+              <span class="cover-label" id="coverLabel">Memuat video...</span>
+            </div>
           </div>
+          <span class="seek-toast" id="seekToast" aria-hidden="true" hidden></span>
           <div class="player-error" id="playerError" role="alert" hidden></div>
         </div>
         <div class="controls" id="playerControls" hidden>
@@ -241,6 +253,7 @@
             </svg>
           </button>
           <input type="range" class="volume" id="volumeBar" min="0" max="100" value="100" aria-label="Volume">
+          <button type="button" class="ctrl ctrl-speed" id="btnSpeed" aria-label="Kecepatan putar" hidden>1x</button>
           <button type="button" class="ctrl" id="btnFullscreen" aria-label="Layar penuh">
             <svg class="i-fs-on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
@@ -313,7 +326,7 @@
     </svg>
   </button>
 
-  <script src="js/script.js?v=30"></script>
+  <script src="js/script.js?v=31"></script>
 
   <div class="admin-modal" id="adminModal" hidden>
   <div class="admin-modal__backdrop" data-admin-close></div>
