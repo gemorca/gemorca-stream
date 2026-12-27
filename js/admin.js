@@ -134,7 +134,50 @@
     }
 
     function buildSwal() {
-        if (!window.Swal) return;
+        if (!window.Swal) {
+            Dialog = {
+                fire: function (opts) {
+                    opts = opts || {};
+                    var body = opts.text || (opts.html && opts.html.textContent) || "";
+                    var msg = (opts.title ? opts.title + (body ? "\n\n" : "") : "") + body;
+                    if (opts.showCancelButton) {
+                        if (!window.confirm(msg)) return Promise.resolve({ isConfirmed: false });
+                        if (typeof opts.preConfirm === "function") {
+                            return Promise.resolve()
+                                .then(function () { return opts.preConfirm(); })
+                                .then(function (val) { return { isConfirmed: true, value: val }; });
+                        }
+                        return Promise.resolve({ isConfirmed: true });
+                    }
+                    window.alert(msg);
+                    return Promise.resolve({ isConfirmed: true });
+                }
+            };
+            Toast = {
+                fire: function (opts) {
+                    opts = opts || {};
+                    var node = el("div", "admin-fallback-toast");
+                    node.setAttribute("role", "status");
+                    node.style.cssText =
+                        "position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:9999;" +
+                        "max-width:min(92vw,420px);padding:0.75rem 1rem;border-radius:12px;" +
+                        "border:1px solid rgba(255,255,255,0.14);background:#171a20;color:#f3f4f6;" +
+                        "box-shadow:0 12px 30px rgba(0,0,0,0.55);font-size:0.875rem;line-height:1.35;";
+                    if (opts.title) node.appendChild(el("strong", "", opts.title));
+                    if (opts.text) {
+                        var sub = el("div", "", opts.text);
+                        sub.style.opacity = "0.85";
+                        sub.style.marginTop = opts.title ? "0.2rem" : "0";
+                        node.appendChild(sub);
+                    }
+                    document.body.appendChild(node);
+                    setTimeout(function () {
+                        if (node.parentNode) node.parentNode.removeChild(node);
+                    }, 3200);
+                }
+            };
+            return;
+        }
         var base = {
             background: cssVar("--surface", "#171a20"),
             color: cssVar("--text", "#f3f4f6"),
@@ -400,9 +443,8 @@
         searchInput.value = "";
         setPinVisible(false);
         hideLoginMsg();
-        loginSubmit.disabled = !Dialog;
+        loginSubmit.disabled = false;
         showView("login");
-        if (!Dialog) showLoginMsg("Pustaka notifikasi gagal dimuat. Muat ulang halaman, lalu coba lagi.");
     }
 
     function closeAdmin() {
@@ -736,7 +778,7 @@
             focusCancel: true,
             showLoaderOnConfirm: true,
             allowOutsideClick: function () {
-                return !window.Swal.isLoading();
+                return !(window.Swal && window.Swal.isLoading());
             },
             preConfirm: function () {
                 return verifyRow(item)
@@ -756,7 +798,11 @@
                             });
                     })
                     .catch(function (err) {
-                        window.Swal.showValidationMessage(errMessage(err));
+                        if (window.Swal && typeof window.Swal.showValidationMessage === "function") {
+                            window.Swal.showValidationMessage(errMessage(err));
+                        } else {
+                            toast("error", "Gagal menghapus", errMessage(err));
+                        }
                     });
             }
         }).then(function (result) {
@@ -1120,7 +1166,6 @@
 
     loginForm.addEventListener("submit", function (e) {
         e.preventDefault();
-        if (!Dialog) return;
 
         var pin = pinInput.value.trim();
         hideLoginMsg();
