@@ -1056,7 +1056,7 @@ let FILMS = [];
         playerWrap.classList.add("is-moviebox");
         iframe.scrolling = "no";
       }
-      iframe.sandbox = "allow-scripts allow-same-origin allow-forms allow-presentation";
+      iframe.sandbox = "allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock";
     }
 
     playerHost.appendChild(iframe);
