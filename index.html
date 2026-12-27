@@ -21,7 +21,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/style.css?v=25">
 </head>
 
 <body>
@@ -313,7 +313,7 @@
     </svg>
   </button>
 
-  <script src="js/script.js?v=23"></script>
+  <script src="js/script.js?v=24"></script>
 
   <div class="admin-modal" id="adminModal" hidden>
   <div class="admin-modal__backdrop" data-admin-close></div>
@@ -378,6 +378,7 @@
       <div class="admin-pagination" id="adminPagination"></div>
 
       <div class="admin-view__foot">
+        <button type="button" class="btn btn-ghost" id="adminAddBulk">+ Tambah Banyak</button>
         <button type="button" class="btn btn-primary" id="adminAddNew">+ Tambah Film</button>
       </div>
     </div>
@@ -441,11 +442,30 @@
         </button>
       </div>
     </form>
+
+    <form class="admin-view" id="adminBulkForm" hidden autocomplete="off" novalidate>
+      <div class="admin-view__head">
+        <h2 id="adminBulkTitle">Tambah Banyak Film</h2>
+        <span class="admin-count" id="adminBulkCount" aria-live="polite"></span>
+      </div>
+      <div class="admin-view__body">
+        <p class="admin-hint admin-bulk-intro">Isi beberapa film sekaligus (genre dipisah koma). Baris kosong akan dilewati. URL Video opsional jika status "Segera Hadir".</p>
+        <div class="admin-bulk-list" id="adminBulkList"></div>
+        <button type="button" class="btn btn-ghost admin-bulk-add" id="adminBulkAddRow">+ Tambah Baris</button>
+      </div>
+      <div class="admin-view__foot">
+        <button type="button" class="btn btn-ghost" id="adminBulkCancel">Batal</button>
+        <button type="submit" class="btn btn-primary" id="adminBulkSubmit">
+          <span class="btn__spinner" aria-hidden="true"></span>
+          <span class="btn__label">Simpan Semua</span>
+        </button>
+      </div>
+    </form>
   </div>
 </div>
 
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
-  <script src="js/admin.js?v=22"></script>
+  <script src="js/admin.js?v=23"></script>
 </body>
 
 </html>

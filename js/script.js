@@ -86,8 +86,6 @@ let FILMS = [];
   const YT_PAUSED = 2;
   const YT_BUFFERING = 3;
   const ITEMS_PER_PAGE = 12;
-  const PLAY_ICON =
-    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   const HEART_ICON =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-10-9.2C.5 7.8 2.3 4.5 5.8 4c2-.3 3.9.6 5 2.2.2.3.5.4.8.4s.6-.1.8-.4c1.1-1.6 3-2.5 5-2.2 3.5.5 5.3 3.8 3.8 7.3-2.5 4.6-10 9.2-10 9.2z"/></svg>';
   const PREV_ICON =
@@ -615,12 +613,6 @@ let FILMS = [];
 
     if (film.segera) {
       poster.appendChild(makeEl("span", "card-soon", "Segera Hadir"));
-    } else {
-      const play = makeEl("div", "card-play");
-      const playBtn = makeEl("span");
-      playBtn.innerHTML = PLAY_ICON;
-      play.appendChild(playBtn);
-      poster.appendChild(play);
     }
 
     const meta = makeEl("div", "card-meta");

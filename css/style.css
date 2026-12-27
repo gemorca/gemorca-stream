@@ -2359,6 +2359,60 @@ textarea {
   align-items: start;
 }
 
+.admin-bulk-intro {
+  margin: 0 0 0.9rem;
+}
+
+.admin-bulk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.admin-bulk-row {
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.admin-bulk-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.admin-bulk-row__num {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.admin-bulk-row__actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.admin-bulk-row__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+
+.admin-bulk-add {
+  width: 100%;
+  margin-top: 0.9rem;
+  border-style: dashed;
+}
+
+@media (max-width: 639px) {
+  .admin-bulk-row__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .admin-poster-preview {
   display: flex;
   align-items: center;

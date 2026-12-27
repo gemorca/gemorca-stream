@@ -4,7 +4,7 @@
     var WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxH2gkvlnwA_g0KXvMh1rS9TBh99v_Qe494pxUR7VOWS5CulTqQqQaZZNcJOJHppe2T9w/exec";
     var REQUEST_TIMEOUT_MS = 45000;
     var MIN_YEAR = 1900;
-    var VIEW_TITLES = { login: "adminLoginTitle", list: "adminListTitle", form: "adminFormTitle" };
+    var VIEW_TITLES = { login: "adminLoginTitle", list: "adminListTitle", form: "adminFormTitle", bulk: "adminBulkTitle" };
     var SESSION_PIN_KEY = "gemorcafilm_admin_pin";
     var ADMIN_PATH = "/panel-agil";
     var ITEMS_PER_PAGE = 10;
@@ -30,7 +30,15 @@
     var searchInput = byId("adminSearch");
     var refreshCacheBtn = byId("adminRefreshCache");
     var addNewBtn = byId("adminAddNew");
+    var addBulkBtn = byId("adminAddBulk");
     var paginationBox = byId("adminPagination");
+
+    var bulkForm = byId("adminBulkForm");
+    var bulkList = byId("adminBulkList");
+    var bulkCount = byId("adminBulkCount");
+    var bulkAddRowBtn = byId("adminBulkAddRow");
+    var bulkCancelBtn = byId("adminBulkCancel");
+    var bulkSubmitBtn = byId("adminBulkSubmit");
 
     var form = byId("adminForm");
     var formTitle = byId("adminFormTitle");
@@ -332,11 +340,19 @@
         cancelBtn.disabled = isSaving;
     }
 
+    function setBulkSaving(isSaving, labelText) {
+        saving = isSaving;
+        setLoading(bulkSubmitBtn, isSaving, labelText || "Menyimpan...");
+        bulkCancelBtn.disabled = isSaving;
+        bulkAddRowBtn.disabled = isSaving;
+    }
+
     function showView(view) {
         currentView = view;
         loginForm.hidden = view !== "login";
         listView.hidden = view !== "list";
         form.hidden = view !== "form";
+        bulkForm.hidden = view !== "bulk";
 
         logoutBtn.hidden = view === "login";
 
@@ -459,7 +475,7 @@
 
     function requestClose() {
         if (saving) return;
-        if (currentView === "form" && isDirty()) {
+        if ((currentView === "form" && isDirty()) || (currentView === "bulk" && isBulkDirty())) {
             confirmDiscard().then(function (ok) {
                 if (ok) closeAdmin();
             });
@@ -1028,28 +1044,167 @@
         });
     }
 
-    function validateForm() {
-        var values = readForm();
+    function validateFilmValues(values) {
         var soon = values.status === "segera";
-        if (soon && !values.judul) return { field: judulInput, message: "Isi judul untuk film Segera hadir." };
-        if (!values.video && !soon) return { field: videoInput, message: "Isi URL video terlebih dahulu." };
+        if (soon && !values.judul) return { key: "judul", message: "Isi judul untuk film Segera hadir." };
+        if (!values.video && !soon) return { key: "video", message: "Isi URL video terlebih dahulu." };
         if (values.video && !isValidVideo(values.video)) {
             return {
-                field: videoInput,
+                key: "video",
                 message: "URL video harus tautan https dari YouTube atau Google Drive. Tautan lain tidak akan tampil di beranda."
             };
         }
         if (values.poster && !isHttps(values.poster)) {
-            return { field: posterInput, message: "URL poster harus diawali https://." };
+            return { key: "poster", message: "URL poster harus diawali https://." };
         }
         if (values.tahun) {
             var maxYear = new Date().getFullYear() + 1;
             var year = Number(values.tahun);
             if (!/^\d{4}$/.test(values.tahun) || year < MIN_YEAR || year > maxYear) {
-                return { field: tahunInput, message: "Tahun harus 4 digit, antara " + MIN_YEAR + " dan " + maxYear + "." };
+                return { key: "tahun", message: "Tahun harus 4 digit, antara " + MIN_YEAR + " dan " + maxYear + "." };
             }
         }
         return null;
+    }
+
+    function validateForm() {
+        var problem = validateFilmValues(readForm());
+        if (!problem) return null;
+        var fieldMap = { judul: judulInput, video: videoInput, poster: posterInput, tahun: tahunInput };
+        return { field: fieldMap[problem.key] || judulInput, message: problem.message };
+    }
+
+    function makeBulkField(labelText, tag, type, attrs) {
+        var wrap = el("div", "admin-field");
+        if (attrs && attrs.full) wrap.classList.add("admin-field--full");
+        var lbl = el("label", "", labelText);
+        var ctrl = document.createElement(tag);
+        if (tag === "input" && type) ctrl.type = type;
+        if (attrs) {
+            Object.keys(attrs).forEach(function (k) {
+                if (k !== "full") ctrl.setAttribute(k, attrs[k]);
+            });
+        }
+        wrap.append(lbl, ctrl);
+        return { wrap: wrap, ctrl: ctrl };
+    }
+
+    function reindexBulkRows() {
+        var rows = bulkList.querySelectorAll(".admin-bulk-row");
+        rows.forEach(function (row, idx) {
+            var num = row.querySelector(".admin-bulk-row__num");
+            if (num) num.textContent = "Film #" + (idx + 1);
+            var del = row.querySelector("[data-bulk-remove]");
+            if (del) del.disabled = rows.length <= 1;
+        });
+        bulkCount.textContent = rows.length + " baris";
+    }
+
+    function readBulkRow(row) {
+        return {
+            judul: row.querySelector("[data-field='judul']").value.trim(),
+            genre: row.querySelector("[data-field='genre']").value.trim(),
+            tahun: row.querySelector("[data-field='tahun']").value.trim(),
+            poster: row.querySelector("[data-field='poster']").value.trim(),
+            video: row.querySelector("[data-field='video']").value.trim(),
+            deskripsi: row.querySelector("[data-field='deskripsi']").value.trim(),
+            status: row.querySelector("[data-field='status']").value === "segera" ? "segera" : ""
+        };
+    }
+
+    function isBulkRowEmpty(values) {
+        return !values.judul && !values.genre && !values.tahun && !values.poster && !values.video && !values.deskripsi;
+    }
+
+    function isBulkDirty() {
+        var rows = bulkList.querySelectorAll(".admin-bulk-row");
+        for (var i = 0; i < rows.length; i++) {
+            if (!isBulkRowEmpty(readBulkRow(rows[i]))) return true;
+        }
+        return false;
+    }
+
+    function addBulkRow(initial) {
+        var card = el("div", "admin-bulk-row");
+        var head = el("div", "admin-bulk-row__head");
+        head.appendChild(el("span", "admin-bulk-row__num", "Film"));
+
+        var acts = el("div", "admin-bulk-row__actions");
+        var dupBtn = el("button", "btn btn-ghost admin-list__btn", "Duplikat");
+        dupBtn.type = "button";
+        dupBtn.addEventListener("click", function () {
+            addBulkRow(readBulkRow(card));
+        });
+        var remBtn = el("button", "btn btn-ghost admin-list__btn admin-list__btn--danger", "Hapus");
+        remBtn.type = "button";
+        remBtn.setAttribute("data-bulk-remove", "1");
+        remBtn.addEventListener("click", function () {
+            if (bulkList.querySelectorAll(".admin-bulk-row").length <= 1) return;
+            card.remove();
+            reindexBulkRows();
+        });
+        acts.append(dupBtn, remBtn);
+        head.appendChild(acts);
+
+        var grid = el("div", "admin-bulk-row__grid");
+        var fJudul = makeBulkField("Judul", "input", "text", { "data-field": "judul", placeholder: "Judul film", full: true });
+        var fGenre = makeBulkField("Genre", "input", "text", { "data-field": "genre", placeholder: "Aksi, Drama" });
+        var fTahun = makeBulkField("Tahun", "input", "number", { "data-field": "tahun", inputmode: "numeric", min: String(MIN_YEAR), step: "1", placeholder: "2025" });
+        var fPoster = makeBulkField("URL Poster", "input", "url", { "data-field": "poster", inputmode: "url", placeholder: "https://...", full: true });
+        var fVideo = makeBulkField("URL Video", "input", "url", { "data-field": "video", inputmode: "url", placeholder: "https://youtube.com/... atau drive.google.com/...", full: true });
+        var fStatus = makeBulkField("Status", "select", "", { "data-field": "status" });
+        fStatus.ctrl.append(el("option", "", "Tayang"), el("option", "", "Segera Hadir"));
+        fStatus.ctrl.options[0].value = "";
+        fStatus.ctrl.options[1].value = "segera";
+        var fDesk = makeBulkField("Deskripsi / Sinopsis", "textarea", "", { "data-field": "deskripsi", rows: "2", full: true });
+
+        fVideo.ctrl.addEventListener("input", function () {
+            if (isValidVideo(fVideo.ctrl.value)) {
+                fStatus.ctrl.value = "";
+                fStatus.ctrl.disabled = true;
+            } else {
+                fStatus.ctrl.disabled = false;
+            }
+        });
+
+        if (initial) {
+            fJudul.ctrl.value = initial.judul || "";
+            fGenre.ctrl.value = initial.genre || "";
+            fTahun.ctrl.value = initial.tahun || "";
+            fPoster.ctrl.value = initial.poster || "";
+            fVideo.ctrl.value = initial.video || "";
+            fDesk.ctrl.value = initial.deskripsi || "";
+            fStatus.ctrl.value = initial.status === "segera" ? "segera" : "";
+            if (isValidVideo(fVideo.ctrl.value)) {
+                fStatus.ctrl.value = "";
+                fStatus.ctrl.disabled = true;
+            }
+        }
+
+        grid.append(fJudul.wrap, fGenre.wrap, fTahun.wrap, fPoster.wrap, fVideo.wrap, fStatus.wrap, fDesk.wrap);
+        card.append(head, grid);
+        bulkList.appendChild(card);
+        reindexBulkRows();
+    }
+
+    function openBulk() {
+        bulkList.textContent = "";
+        addBulkRow(null);
+        addBulkRow(null);
+        showView("bulk");
+        var first = bulkList.querySelector("[data-field='judul']");
+        if (first) first.focus();
+    }
+
+    function leaveBulk() {
+        if (saving) return;
+        if (!isBulkDirty()) {
+            showView("list");
+            return;
+        }
+        confirmDiscard().then(function (ok) {
+            if (ok) showView("list");
+        });
     }
 
     function showSaveError(message) {
@@ -1219,6 +1374,85 @@
     });
     addNewBtn.addEventListener("click", function () {
         openForm(null);
+    });
+    addBulkBtn.addEventListener("click", openBulk);
+    bulkAddRowBtn.addEventListener("click", function () {
+        addBulkRow(null);
+    });
+    bulkCancelBtn.addEventListener("click", leaveBulk);
+    bulkForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (saving) return;
+
+        var rows = Array.prototype.slice.call(bulkList.querySelectorAll(".admin-bulk-row"));
+        var queue = [];
+        for (var i = 0; i < rows.length; i++) {
+            var values = readBulkRow(rows[i]);
+            if (isBulkRowEmpty(values)) continue;
+            var problem = validateFilmValues(values);
+            if (problem) {
+                var target = rows[i].querySelector("[data-field='" + problem.key + "']");
+                Dialog.fire({
+                    icon: "warning",
+                    title: "Periksa Baris #" + (i + 1),
+                    text: problem.message
+                }).then(function () {
+                    if (target) target.focus();
+                });
+                return;
+            }
+            queue.push({ rowEl: rows[i], values: values });
+        }
+
+        if (!queue.length) {
+            Dialog.fire({ icon: "warning", title: "Belum ada data", text: "Isi minimal satu baris film terlebih dahulu." });
+            return;
+        }
+
+        var total = queue.length;
+        var savedCount = 0;
+        setBulkSaving(true, "Menyimpan 1/" + total + "...");
+
+        function next(idx) {
+            if (idx >= total) {
+                setBulkSaving(false);
+                try {
+                    sessionStorage.removeItem("gemorcafilm_sheet_cache");
+                } catch (err) { }
+                showView("list");
+                toast("success", total + " film disimpan", "Beranda berhasil diperbarui.");
+                loadList();
+                return;
+            }
+
+            setLoading(bulkSubmitBtn, true, "Menyimpan " + (idx + 1) + "/" + total + "...");
+            var item = queue[idx];
+            var payload = Object.assign({ pin: currentPin, action: "create" }, item.values);
+
+            request(null, payload)
+                .then(function (data) {
+                    if (!data.ok) throw serverFail(data.error || "Server menolak permintaan.");
+                    savedCount++;
+                    item.rowEl.remove();
+                    reindexBulkRows();
+                    next(idx + 1);
+                })
+                .catch(function (err) {
+                    setBulkSaving(false);
+                    if (savedCount > 0) {
+                        try {
+                            sessionStorage.removeItem("gemorcafilm_sheet_cache");
+                        } catch (e2) { }
+                    }
+                    Dialog.fire({
+                        icon: "error",
+                        title: savedCount > 0 ? savedCount + " tersimpan, sisanya gagal" : "Gagal menyimpan",
+                        text: errMessage(err) + (savedCount > 0 ? " Baris yang sudah tersimpan dihapus agar tidak ganda." : "")
+                    });
+                });
+        }
+
+        next(0);
     });
     cancelBtn.addEventListener("click", leaveForm);
     videoInput.addEventListener("input", syncStatusLock);
