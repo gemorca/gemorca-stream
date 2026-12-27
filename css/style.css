@@ -3268,6 +3268,21 @@ textarea {
   .player-wrap .modal-bar {
     padding-top: calc(0.5rem + env(safe-area-inset-top, 0px));
   }
+
+  .player-wrap.is-external .player {
+    aspect-ratio: auto;
+    height: min(62vh, 520px);
+    height: min(62dvh, 520px);
+    min-height: 320px;
+  }
+}
+
+.player-wrap.is-external .modal-bar {
+  position: static;
+  opacity: 1;
+  pointer-events: auto;
+  padding-bottom: 0.75rem;
+  background: #000;
 }
 
 .related {

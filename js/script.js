@@ -965,7 +965,7 @@ let FILMS = [];
     player.film = null;
     playerHost.textContent = "";
     playerHost.classList.remove("is-yt");
-    playerWrap.classList.remove("is-playing", "is-paused", "is-muted", "ui-on");
+    playerWrap.classList.remove("is-playing", "is-paused", "is-muted", "ui-on", "is-external");
     playerError.hidden = true;
     playerError.textContent = "";
     playerCover.hidden = true;
@@ -1040,6 +1040,7 @@ let FILMS = [];
     iframe.allowFullscreen = true;
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
     if (!isDrive) {
+      playerWrap.classList.add("is-external");
       iframe.sandbox = "allow-scripts allow-same-origin allow-forms allow-presentation";
     }
 
