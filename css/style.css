@@ -1661,6 +1661,12 @@ textarea {
   aspect-ratio: auto;
 }
 
+.player-wrap.is-moviebox:fullscreen .player,
+.player-wrap.is-moviebox:-webkit-full-screen .player {
+  flex: 0 0 auto;
+  aspect-ratio: 16 / 8.9;
+}
+
 .player {
   --yt-strip: 2.75rem;
   position: relative;
@@ -3301,14 +3307,17 @@ textarea {
   }
 
   .player-wrap.is-moviebox .player {
-    aspect-ratio: 16 / 9.3;
+    aspect-ratio: 16 / 8.9;
     height: auto;
     min-height: 0;
   }
 
   .player-wrap.is-moviebox .player-host iframe {
-    top: -114px;
-    height: calc(100% + 114px);
+    width: 106%;
+    height: calc(106% + 114px);
+    top: -108px;
+    transform: scale(0.9434);
+    transform-origin: top left;
   }
 }
 
