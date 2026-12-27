@@ -3323,7 +3323,7 @@ textarea {
   }
 
   .player-wrap.is-moviebox .player {
-    aspect-ratio: 16 / 8.95;
+    aspect-ratio: 16 / 9;
     height: auto;
     min-height: 0;
   }
@@ -3331,7 +3331,7 @@ textarea {
   .player-wrap.is-moviebox .player-host iframe:not(:fullscreen) {
     width: 108%;
     height: calc(108% + 220px);
-    top: -116px;
+    top: -126px;
     transform: scale(0.9259);
     transform-origin: top left;
   }
