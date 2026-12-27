@@ -3330,10 +3330,19 @@ textarea {
 
   .player-wrap.is-moviebox .player-host iframe:not(:fullscreen) {
     width: 108%;
-    height: calc(108% + 130px);
+    height: calc(108% + 220px);
     top: -116px;
     transform: scale(0.9259);
     transform-origin: top left;
+  }
+}
+
+@media (min-width: 600px) {
+  .player-wrap.is-moviebox .player-host iframe:not(:fullscreen) {
+    top: -150px;
+    left: -28px;
+    width: calc(133.3333% + 56px);
+    height: calc(100% + 240px);
   }
 }
 
