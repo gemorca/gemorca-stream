@@ -1661,10 +1661,35 @@ textarea {
   aspect-ratio: auto;
 }
 
-.player-wrap.is-moviebox:fullscreen .player,
-.player-wrap.is-moviebox:-webkit-full-screen .player {
-  flex: 0 0 auto;
-  aspect-ratio: 16 / 8.9;
+@media (orientation: portrait) {
+  .player-wrap.is-moviebox:fullscreen .player,
+  .player-wrap.is-moviebox:-webkit-full-screen .player {
+    flex: 0 0 auto;
+    aspect-ratio: 16 / 8.9;
+  }
+}
+
+@media (orientation: landscape) {
+  .player-wrap.is-external:fullscreen .modal-bar,
+  .player-wrap.is-external:-webkit-full-screen .modal-bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: auto;
+    padding: 0.4rem 0.5rem;
+    background: transparent;
+  }
+
+  .player-wrap.is-external:fullscreen .modal-bar h3,
+  .player-wrap.is-external:-webkit-full-screen .modal-bar h3 {
+    display: none;
+  }
+
+  .player-wrap.is-moviebox:fullscreen .player-host iframe,
+  .player-wrap.is-moviebox:-webkit-full-screen .player-host iframe {
+    top: -64px;
+    height: calc(100% + 64px);
+  }
 }
 
 .player {
