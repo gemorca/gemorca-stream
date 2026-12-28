@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     "use strict";
 
     var WEBAPP_URL = (window.GEMORCA_CONFIG && window.GEMORCA_CONFIG.GAS_URL) || "";
@@ -52,6 +52,7 @@
     var genreTagsBox = byId("adminGenreTags");
     var genreSuggest = byId("adminGenreSuggest");
     var tahunInput = byId("adminTahun");
+    var negaraInput = byId("adminNegara");
     var seriInput = byId("adminSeri");
     var urutanInput = byId("adminUrutan");
     var seriDatalist = byId("adminSeriList");
@@ -647,7 +648,7 @@
 
         var query = searchInput.value.trim().toLowerCase();
         var items = currentItems.filter(function (item) {
-            var matchQuery = !query || (String(item.judul || "") + " " + String(item.genre || "")).toLowerCase().indexOf(query) !== -1;
+            var matchQuery = !query || (String(item.judul || "") + " " + String(item.genre || "") + " " + String(item.negara || "")).toLowerCase().indexOf(query) !== -1;
             var matchStatus = true;
             if (currentFilter === "soon") matchStatus = isSoon(item);
             return matchQuery && matchStatus;
@@ -845,6 +846,7 @@
             judul: judulInput.value.trim(),
             genre: genreInput.value.trim(),
             tahun: tahunInput.value.trim(),
+            negara: negaraInput ? negaraInput.value.trim() : "",
             seri: seriInput.value.trim(),
             urutan: urutanInput.value.trim(),
             poster: posterInput.value.trim(),
@@ -1067,6 +1069,7 @@
             judulInput.value = item.judul || "";
             setGenreTags(splitGenreText(item.genre));
             tahunInput.value = item.tahun || "";
+            if (negaraInput) negaraInput.value = item.negara || "";
             seriInput.value = item.seri || "";
             urutanInput.value = item.urutan !== undefined && item.urutan !== null ? String(item.urutan) : "";
             posterInput.value = item.poster || "";
@@ -1164,6 +1167,7 @@
             judul: row.querySelector("[data-field='judul']").value.trim(),
             genre: row.querySelector("[data-field='genre']").value.trim(),
             tahun: row.querySelector("[data-field='tahun']").value.trim(),
+            negara: row.querySelector("[data-field='negara']").value.trim(),
             seri: row.querySelector("[data-field='seri']").value.trim(),
             urutan: row.querySelector("[data-field='urutan']").value.trim(),
             poster: row.querySelector("[data-field='poster']").value.trim(),
@@ -1174,7 +1178,7 @@
     }
 
     function isBulkRowEmpty(values) {
-        return !values.judul && !values.genre && !values.tahun && !values.seri && !values.urutan && !values.poster && !values.video && !values.deskripsi;
+        return !values.judul && !values.genre && !values.tahun && !values.negara && !values.seri && !values.urutan && !values.poster && !values.video && !values.deskripsi;
     }
 
     function isBulkDirty() {
@@ -1211,6 +1215,11 @@
         var fJudul = makeBulkField("Judul", "input", "text", { "data-field": "judul", placeholder: "Judul film", full: true });
         var fGenre = makeBulkField("Genre", "input", "text", { "data-field": "genre", placeholder: "Aksi, Drama" });
         var fTahun = makeBulkField("Tahun", "input", "number", { "data-field": "tahun", inputmode: "numeric", min: String(MIN_YEAR), step: "1", placeholder: "2025" });
+        var fNegara = makeBulkField("Negara", "select", "", { "data-field": "negara" });
+        fNegara.ctrl.append(el("option", "", "Pilih negara (opsional)"), el("option", "", "Indonesia"), el("option", "", "Luar Negeri"));
+        fNegara.ctrl.options[0].value = "";
+        fNegara.ctrl.options[1].value = "Indonesia";
+        fNegara.ctrl.options[2].value = "Luar Negeri";
         var fSeri = makeBulkField("Nama Seri", "input", "text", { "data-field": "seri", list: "adminSeriList", placeholder: "Nama Seri (opsional)" });
         var fUrutan = makeBulkField("Urutan Seri", "input", "number", { "data-field": "urutan", inputmode: "numeric", min: "1", step: "1", placeholder: "1, 2, ..." });
         var fPoster = makeBulkField("URL Poster", "input", "url", { "data-field": "poster", inputmode: "url", placeholder: "https://...", full: true });
@@ -1234,6 +1243,7 @@
             fJudul.ctrl.value = initial.judul || "";
             fGenre.ctrl.value = initial.genre || "";
             fTahun.ctrl.value = initial.tahun || "";
+            fNegara.ctrl.value = initial.negara || "";
             fSeri.ctrl.value = initial.seri || "";
             fUrutan.ctrl.value = initial.urutan !== undefined && initial.urutan !== null ? String(initial.urutan) : "";
             fPoster.ctrl.value = initial.poster || "";
@@ -1246,7 +1256,7 @@
             }
         }
 
-        grid.append(fJudul.wrap, fGenre.wrap, fTahun.wrap, fSeri.wrap, fUrutan.wrap, fPoster.wrap, fVideo.wrap, fStatus.wrap, fDesk.wrap);
+        grid.append(fJudul.wrap, fGenre.wrap, fTahun.wrap, fNegara.wrap, fSeri.wrap, fUrutan.wrap, fPoster.wrap, fVideo.wrap, fStatus.wrap, fDesk.wrap);
         card.append(head, grid);
         bulkList.appendChild(card);
         reindexBulkRows();

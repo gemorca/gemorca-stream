@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -99,6 +99,14 @@
           <h2 id="sectionTitle">Semua Film</h2>
           <div class="section-tools">
             <span class="count" id="resultCount"></span>
+            <label class="sort" id="countryBox" hidden>
+              <span class="sort-label">Negara</span>
+              <select id="countrySelect">
+                <option value="">Semua</option>
+                <option value="Indonesia">Indonesia</option>
+                <option value="Luar Negeri">Luar Negeri</option>
+              </select>
+            </label>
             <label class="sort" id="sortBox" hidden>
               <span class="sort-label">Urutkan</span>
               <select id="sortSelect">
@@ -427,6 +435,14 @@
           <div class="admin-field admin-field--full">
             <label for="adminTahun">Tahun</label>
             <input type="number" id="adminTahun" inputmode="numeric" min="1900" step="1">
+          </div>
+          <div class="admin-field admin-field--full">
+            <label for="adminNegara">Negara</label>
+            <select id="adminNegara">
+              <option value="">Pilih negara (opsional)</option>
+              <option value="Indonesia">Indonesia</option>
+              <option value="Luar Negeri">Luar Negeri</option>
+            </select>
           </div>
           <div class="admin-field">
             <label for="adminSeri">Nama Seri</label>

@@ -28,6 +28,8 @@ let FILMS = [];
   const resultCount = $("#resultCount");
   const sortBox = $("#sortBox");
   const sortSelect = $("#sortSelect");
+  const countryBox = $("#countryBox");
+  const countrySelect = $("#countrySelect");
   const searchInput = $("#searchInput");
   const searchClear = $("#searchClear");
   const searchSuggest = $("#searchSuggest");
@@ -111,7 +113,7 @@ let FILMS = [];
   const NEXT_ICON =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
 
-  const state = { query: "", genre: ALL_GENRES, sort: "newest", page: 1, loadFailed: false };
+  const state = { query: "", genre: ALL_GENRES, country: "", sort: "newest", page: 1, loadFailed: false };
   const player = {
     yt: null,
     video: null,
@@ -533,7 +535,8 @@ let FILMS = [];
       deskripsi: col(["deskripsi", "sinopsis"]),
       status: col(["status"]),
       seri: col(["seri", "series", "koleksi"]),
-      urutan: col(["urutan", "part", "bagian", "order"])
+      urutan: col(["urutan", "part", "bagian", "order"]),
+      negara: col(["negara", "country"])
     };
     const val = (row, key) => (idx[key] >= 0 ? (row[idx[key]] || "").trim() : "");
 
@@ -553,6 +556,7 @@ let FILMS = [];
           judul: val(row, "judul"),
           genre: val(row, "genre"),
           tahun: val(row, "tahun"),
+          negara: val(row, "negara"),
           seri: val(row, "seri"),
           urutan: Number.isFinite(rawOrder) && rawOrder > 0 ? rawOrder : 0,
           posterUrl: poster || (ytId ? "https://img.youtube.com/vi/" + ytId + "/hqdefault.jpg" : ""),
@@ -852,8 +856,10 @@ let FILMS = [];
     const matches = FILMS.filter((film) => {
       const genreOk =
         state.genre === ALL_GENRES || splitGenre(film.genre).includes(state.genre);
-      const text = (film.judul + " " + film.genre + " " + (film.tahun || "")).toLowerCase();
-      return genreOk && (!q || text.includes(q));
+      const countryOk =
+        !state.country || String(film.negara || "").trim().toLowerCase() === state.country.toLowerCase();
+      const text = (film.judul + " " + film.genre + " " + (film.negara || "") + " " + (film.tahun || "")).toLowerCase();
+      return genreOk && countryOk && (!q || text.includes(q));
     });
     return sortFilms(matches, state.sort);
   }
@@ -947,6 +953,7 @@ let FILMS = [];
       setText(emptyText, "Coba kata kunci lain atau pilih genre berbeda.");
     }
     if (resetButton) resetButton.hidden = noData;
+    if (countryBox) countryBox.hidden = !FILMS.some((f) => !!f.negara);
     sortBox.hidden = FILMS.length < 2;
 
     const q = state.query.trim();
@@ -967,8 +974,10 @@ let FILMS = [];
   function resetFilter() {
     state.query = "";
     state.genre = ALL_GENRES;
+    state.country = "";
     state.page = 1;
     searchInput.value = "";
+    if (countrySelect) countrySelect.value = "";
     if (searchClear) searchClear.hidden = true;
     closeSuggestions();
     syncChips();
@@ -1655,7 +1664,7 @@ let FILMS = [];
     modalDesc.hidden = !film.deskripsi;
     const views = viewsOf(film);
     const viewsText = views > 0 ? views.toLocaleString("id-ID") + " tayangan" : "";
-    const metaText = [film.genre, film.tahun, viewsText].filter(Boolean).join(" \u2022 ");
+    const metaText = [film.genre, film.negara, film.tahun, viewsText].filter(Boolean).join(" \u2022 ");
     modalMeta.textContent = metaText;
     modalMeta.hidden = !metaText;
     if (modalFav) {
@@ -2546,6 +2555,14 @@ let FILMS = [];
     state.page = 1;
     renderGrid();
   });
+
+  if (countrySelect) {
+    countrySelect.addEventListener("change", () => {
+      state.country = countrySelect.value;
+      state.page = 1;
+      renderGrid();
+    });
+  }
 
   function syncHeaderHeight() {
     document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
