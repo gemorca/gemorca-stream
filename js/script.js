@@ -80,7 +80,7 @@ let FILMS = [];
   const HISTORY_MAX = 8;
   const HISTORY_SAVE_INTERVAL_MS = 5000;
   const IFRAME_LOAD_TIMEOUT_MS = 7500;
-  const MOVIEBOX_VIRTUAL_WIDTH = 580;
+  const MOVIEBOX_VIRTUAL_WIDTH = 486;
   const MOVIEBOX_COMPACT_MAX = 600;
   const HLS_CDN_URL = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
   const SPEED_RATES = [1, 1.25, 1.5, 2, 0.75];
@@ -1306,7 +1306,6 @@ let FILMS = [];
       "is-moviebox",
       "is-mb-compact"
     );
-    playerWrap.style.removeProperty("--mb-vw");
     playerWrap.style.removeProperty("--mb-scale");
     playerError.hidden = true;
     playerError.textContent = "";
@@ -1464,11 +1463,9 @@ let FILMS = [];
     if (width <= 0) return;
     if (width < MOVIEBOX_COMPACT_MAX) {
       playerWrap.classList.add("is-mb-compact");
-      playerWrap.style.setProperty("--mb-vw", MOVIEBOX_VIRTUAL_WIDTH + "px");
       playerWrap.style.setProperty("--mb-scale", (width / MOVIEBOX_VIRTUAL_WIDTH).toFixed(6));
     } else {
       playerWrap.classList.remove("is-mb-compact");
-      playerWrap.style.removeProperty("--mb-vw");
       playerWrap.style.removeProperty("--mb-scale");
     }
   }
