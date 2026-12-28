@@ -20,6 +20,8 @@ let FILMS = [];
   const pagination = $("#pagination");
   const chipsBox = $("#genre");
   const navGenre = $("#navGenre");
+  const navFav = $("#navFav");
+  const navFavBadge = $("#navFavBadge");
   const emptyState = $("#emptyState");
   const emptyTitle = $("#emptyTitle");
   const emptyText = $("#emptyText");
@@ -193,11 +195,14 @@ let FILMS = [];
     btn.classList.add("is-popping");
   }
 
-  function syncMobileFavBadge() {
-    if (!mobileFavBadge) return;
+  function syncFavBadges() {
     const count = favoriteIds.length;
-    mobileFavBadge.hidden = count === 0;
-    mobileFavBadge.textContent = count > 99 ? "99+" : String(count);
+    const text = count > 99 ? "99+" : String(count);
+    [mobileFavBadge, navFavBadge].forEach((badge) => {
+      if (!badge) return;
+      badge.hidden = count === 0;
+      badge.textContent = text;
+    });
   }
 
   function setMobileNavActive(name) {
@@ -215,7 +220,7 @@ let FILMS = [];
     const active = favoriteIds.includes(key);
     favoriteIds = active ? favoriteIds.filter((f) => f !== key) : favoriteIds.concat(key);
     writeFavorites(favoriteIds);
-    syncMobileFavBadge();
+    syncFavBadges();
     grid.querySelectorAll('.card-fav[data-fav-id="' + key + '"]').forEach((btn) => {
       setFavButtonState(btn, !active);
       triggerFavPop(btn);
@@ -785,6 +790,7 @@ let FILMS = [];
     chipsBox.querySelectorAll(".chip").forEach((chip) => {
       chip.setAttribute("aria-pressed", String(chip.dataset.genre === state.genre));
     });
+    if (navFav) navFav.setAttribute("aria-pressed", String(state.genre === FAVORITE_GENRE));
     if (state.genre === FAVORITE_GENRE) setMobileNavActive("fav");
     else if (window.scrollY > 180) setMobileNavActive("film");
   }
@@ -2159,6 +2165,17 @@ let FILMS = [];
     });
   }
 
+  if (navFav) {
+    navFav.addEventListener("click", () => {
+      const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      state.genre = state.genre === FAVORITE_GENRE ? ALL_GENRES : FAVORITE_GENRE;
+      state.page = 1;
+      syncChips();
+      renderGrid();
+      $("#film").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    });
+  }
+
   if (mobileNav) {
     mobileNav.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-mnav]");
@@ -2608,7 +2625,7 @@ let FILMS = [];
 
   async function init() {
     $("#year").textContent = new Date().getFullYear();
-    syncMobileFavBadge();
+    syncFavBadges();
     onScroll();
     syncHeaderHeight();
 

@@ -243,6 +243,38 @@ textarea {
   transform: scale(0.96);
 }
 
+.nav-fav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nav-fav[aria-pressed="true"] {
+  color: var(--accent-strong);
+  background: rgba(56, 168, 255, 0.14);
+}
+
+.nav-fav[aria-pressed="true"]::after {
+  transform: scaleX(1);
+}
+
+.nav-fav__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .search {
   position: relative;
   flex: 1 1 10.5rem;
