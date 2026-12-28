@@ -3355,6 +3355,25 @@ textarea {
   height: calc(100% + 220px);
 }
 
+.player-wrap.is-moviebox.is-moviebox-series:not(.is-mb-compact) .player {
+  aspect-ratio: 16 / 10.5;
+}
+
+.player-wrap.is-moviebox.is-moviebox-series:not(.is-mb-compact) .player-host iframe {
+  top: -120px;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 120px);
+}
+
+.player-wrap.is-moviebox.is-moviebox-series.is-mb-compact .player {
+  aspect-ratio: 4 / 5;
+}
+
+.player-wrap.is-moviebox.is-moviebox-series.is-mb-compact .player-host iframe {
+  height: 1000px;
+}
+
 .player-wrap.is-external.is-moviebox .player-host iframe:fullscreen {
   top: 0;
   left: 0;

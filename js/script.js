@@ -1361,6 +1361,7 @@ let FILMS = [];
       "ui-on",
       "is-external",
       "is-moviebox",
+      "is-moviebox-series",
       "is-mb-compact"
     );
     playerWrap.style.removeProperty("--mb-scale");
@@ -1574,8 +1575,14 @@ let FILMS = [];
     if (!isDrive) {
       playerWrap.classList.add("is-external");
       if (isMoviebox) {
+        const isMovieboxSeries = !!(film.isSeries && (!film.episodes || film.episodes.length === 0));
         playerWrap.classList.add("is-moviebox");
-        iframe.scrolling = "no";
+        if (isMovieboxSeries) {
+          playerWrap.classList.add("is-moviebox-series");
+          iframe.scrolling = "yes";
+        } else {
+          iframe.scrolling = "no";
+        }
         syncMovieboxScale();
       }
       iframe.sandbox = "allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock";
