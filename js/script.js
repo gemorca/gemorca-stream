@@ -82,7 +82,8 @@ let FILMS = [];
   const HISTORY_MAX = 8;
   const HISTORY_SAVE_INTERVAL_MS = 5000;
   const IFRAME_LOAD_TIMEOUT_MS = 7500;
-  const MOVIEBOX_VIRTUAL_WIDTH = 486;
+  // At 768px iframe width, MovieBox enables PC controls (both subtitle selectors) with a 534px video area.
+  const MOVIEBOX_VIRTUAL_WIDTH = 534;
   const MOVIEBOX_COMPACT_MAX = 600;
   const HLS_CDN_URL = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
   const SPEED_RATES = [1, 1.25, 1.5, 2, 0.75];
