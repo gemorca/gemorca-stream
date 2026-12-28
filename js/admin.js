@@ -912,11 +912,8 @@
     function syncTipeMode() {
         if (!tipeInput || !videoField || !episodesField) return;
         var isSeries = tipeInput.value === "series";
-        videoField.hidden = isSeries;
+        videoField.hidden = false;
         episodesField.hidden = !isSeries;
-        if (isSeries && episodesList && episodesList.children.length === 0) {
-            addEpisodeRow("S1E1", "", "");
-        }
         syncStatusLock();
     }
 
@@ -924,7 +921,7 @@
         var tipe = tipeInput && tipeInput.value === "series" ? "series" : "film";
         return {
             tipe: tipe,
-            video: tipe === "series" ? "" : videoInput.value.trim(),
+            video: videoInput.value.trim(),
             episodes: tipe === "series" ? serializeEpisodeRows() : "",
             judul: judulInput.value.trim(),
             genre: genreInput.value.trim(),
@@ -1112,8 +1109,6 @@
                 var eps = parseEpisodeLines(item.episodes);
                 if (eps.length > 0) {
                     eps.forEach(function (ep) { addEpisodeRow(ep.code, ep.title, ep.url); });
-                } else if (item.video) {
-                    addEpisodeRow("S1E1", "", item.video);
                 }
             }
             judulInput.value = item.judul || "";
@@ -1150,10 +1145,16 @@
         var soon = values.status === "segera";
         var isSeries = values.tipe === "series";
         if (soon && !values.judul) return { key: "judul", message: "Isi judul untuk film Segera hadir." };
+        if (values.video && !isValidVideo(values.video)) {
+            return {
+                key: "video",
+                message: "URL video harus tautan https dari YouTube, Google Drive, atau Moviebox."
+            };
+        }
         if (isSeries) {
             var eps = parseEpisodeLines(values.episodes);
-            if (eps.length === 0 && !soon) {
-                return { key: "episodes", message: "Tambahkan minimal 1 episode dengan URL video." };
+            if (!values.video && eps.length === 0 && !soon) {
+                return { key: "video", message: "Isi URL Video (untuk Moviebox 1 link) atau tambahkan minimal 1 episode." };
             }
             for (var i = 0; i < eps.length; i++) {
                 if (!isValidVideo(eps[i].url)) {
@@ -1165,12 +1166,6 @@
             }
         } else {
             if (!values.video && !soon) return { key: "video", message: "Isi URL video terlebih dahulu." };
-            if (values.video && !isValidVideo(values.video)) {
-                return {
-                    key: "video",
-                    message: "URL video harus tautan https dari YouTube atau Google Drive. Tautan lain tidak akan tampil di beranda."
-                };
-            }
         }
         if (values.poster && !isHttps(values.poster)) {
             return { key: "poster", message: "URL poster harus diawali https://." };
