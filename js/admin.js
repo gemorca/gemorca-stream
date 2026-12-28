@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
     "use strict";
 
     var WEBAPP_URL = (window.GEMORCA_CONFIG && window.GEMORCA_CONFIG.GAS_URL) || "";
@@ -1211,7 +1211,7 @@
         var fJudul = makeBulkField("Judul", "input", "text", { "data-field": "judul", placeholder: "Judul film", full: true });
         var fGenre = makeBulkField("Genre", "input", "text", { "data-field": "genre", placeholder: "Aksi, Drama" });
         var fTahun = makeBulkField("Tahun", "input", "number", { "data-field": "tahun", inputmode: "numeric", min: String(MIN_YEAR), step: "1", placeholder: "2025" });
-        var fSeri = makeBulkField("Nama Seri", "input", "text", { "data-field": "seri", list: "adminSeriList", placeholder: "Asih (opsional)" });
+        var fSeri = makeBulkField("Nama Seri", "input", "text", { "data-field": "seri", list: "adminSeriList", placeholder: "Nama Seri (opsional)" });
         var fUrutan = makeBulkField("Urutan Seri", "input", "number", { "data-field": "urutan", inputmode: "numeric", min: "1", step: "1", placeholder: "1, 2, ..." });
         var fPoster = makeBulkField("URL Poster", "input", "url", { "data-field": "poster", inputmode: "url", placeholder: "https://...", full: true });
         var fVideo = makeBulkField("URL Video", "input", "url", { "data-field": "video", inputmode: "url", placeholder: "https://youtube.com/... atau drive.google.com/...", full: true });
