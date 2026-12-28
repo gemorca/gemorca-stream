@@ -1,7 +1,7 @@
 ﻿(function () {
     "use strict";
 
-    var WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxH2gkvlnwA_g0KXvMh1rS9TBh99v_Qe494pxUR7VOWS5CulTqQqQaZZNcJOJHppe2T9w/exec";
+    var WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzn5xIBMs9lJZGwU-XpRDN4Vf1DbefPUNUkU0XXvOTvae41lqe-dcG6NVYRXoP2bkVNtA/exec";
     var REQUEST_TIMEOUT_MS = 45000;
     var MIN_YEAR = 1900;
     var VIEW_TITLES = { login: "adminLoginTitle", list: "adminListTitle", form: "adminFormTitle", bulk: "adminBulkTitle" };
