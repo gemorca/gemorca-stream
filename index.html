@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -21,7 +21,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=36">
+  <link rel="stylesheet" href="css/style.css?v=37">
 </head>
 
 <body>
@@ -266,14 +266,6 @@
       </div>
       <div class="modal-info">
         <p class="modal-meta" id="modalMeta"></p>
-        <section class="ep-panel" id="modalEpisodes" aria-label="Daftar Episode" hidden>
-          <div class="ep-panel__head">
-            <h4 class="ep-panel__title">Daftar Episode</h4>
-            <button type="button" class="btn btn-ghost ep-next-btn" id="epNextBtn" hidden>Episode Berikutnya &rarr;</button>
-          </div>
-          <div class="ep-seasons" id="epSeasons" role="tablist" hidden></div>
-          <div class="ep-list" id="epList"></div>
-        </section>
         <p class="modal-desc" id="modalDesc"></p>
         <section class="related" id="modalRelated" aria-labelledby="relatedTitle" hidden>
           <h4 class="related-title" id="relatedTitle">Film serupa</h4>
@@ -334,7 +326,6 @@
     </svg>
   </button>
 
-  <script src="js/config.js?v=1"></script>
   <script src="js/script.js?v=32"></script>
 
   <div class="admin-modal" id="adminModal" hidden>
@@ -413,13 +404,6 @@
       <div class="admin-view__body">
         <div class="admin-grid">
           <div class="admin-field admin-field--full">
-            <label for="adminTipe">Tipe</label>
-            <select id="adminTipe">
-              <option value="film">Film</option>
-              <option value="series">Series (Multi Episode)</option>
-            </select>
-          </div>
-          <div class="admin-field admin-field--full">
             <label for="adminJudul">Judul</label>
             <input type="text" id="adminJudul">
           </div>
@@ -444,18 +428,10 @@
             <img id="adminPosterImg" alt="Pratinjau poster" referrerpolicy="no-referrer">
             <span>Pratinjau poster</span>
           </div>
-          <div class="admin-field admin-field--full" id="adminVideoField">
+          <div class="admin-field admin-field--full">
             <label for="adminVideo">URL Video</label>
             <input type="url" id="adminVideo" inputmode="url">
             <span class="admin-hint">Tautan https dari YouTube atau Google Drive. Opsional jika status "Segera Hadir".</span>
-          </div>
-          <div class="admin-field admin-field--full" id="adminEpisodesField" hidden>
-            <div class="admin-ep-head">
-              <label>Daftar Episode (Opsional)</label>
-              <button type="button" class="btn btn-ghost admin-ep-add" id="adminAddEpisode">+ Tambah Episode</button>
-            </div>
-            <div class="admin-ep-list" id="adminEpisodesList"></div>
-            <span class="admin-hint">Kosongkan jika pakai 1 link Moviebox di URL Video. Isi hanya jika tiap episode punya link berbeda (YouTube/MP4/Drive).</span>
           </div>
           <div class="admin-field admin-field--full">
             <label for="adminDeskripsi">Deskripsi / Sinopsis</label>

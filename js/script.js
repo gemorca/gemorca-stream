@@ -1,5 +1,4 @@
-const CFG = window.GEMORCA_CONFIG || {};
-const SPREADSHEET_ID = CFG.SPREADSHEET_ID || "";
+﻿const SPREADSHEET_ID = "11VogAqU5M_KMquCA3gpnIyHAt--_icOGRaWmKm-dUK4";
 const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv`;
 let FILMS = [];
 
@@ -61,10 +60,6 @@ let FILMS = [];
   const historyList = $("#historyList");
   const historyClear = $("#historyClear");
   const modalInfo = $(".modal-info");
-  const modalEpisodes = $("#modalEpisodes");
-  const epSeasons = $("#epSeasons");
-  const epList = $("#epList");
-  const epNextBtn = $("#epNextBtn");
   const modalRelated = $("#modalRelated");
   const relatedList = $("#relatedList");
   const navInstall = $("#navInstall");
@@ -75,7 +70,6 @@ let FILMS = [];
 
   const ALL_GENRES = "Semua";
   const FAVORITE_GENRE = "__FAVORITE__";
-  const SERIES_GENRE = "__SERIES__";
   const FAVORITES_KEY = "gemorcafilm_favorites";
   const HISTORY_KEY = "gemorcafilm_history";
   const HISTORY_MAX = 8;
@@ -87,7 +81,8 @@ let FILMS = [];
   const SPEED_RATES = [1, 1.25, 1.5, 2, 0.75];
   const SHEET_CACHE_KEY = "gemorcafilm_sheet_cache";
   const SHEET_CACHE_TTL_MS = 5 * 60 * 1000;
-  const STATS_URL = CFG.GAS_URL || "";
+  const STATS_URL =
+    "https://script.google.com/macros/s/AKfycbzn5xIBMs9lJZGwU-XpRDN4Vf1DbefPUNUkU0XXvOTvae41lqe-dcG6NVYRXoP2bkVNtA/exec";
   const VIEWS_CACHE_KEY = "gemorcafilm_views_cache";
   const VIEWED_KEY = "gemorcafilm_viewed";
   const RELATED_MAX = 6;
@@ -127,8 +122,7 @@ let FILMS = [];
     graceTimer: null,
     uiTimer: null,
     uiHover: false,
-    film: null,
-    epIndex: 0
+    film: null
   };
   let lastFocused = null;
   let ytApiPromise = null;
@@ -348,7 +342,7 @@ let FILMS = [];
     return byId && !byId.segera ? byId : null;
   }
 
-  function recordHistory(film, progress, duration, silent, epIndex) {
+  function recordHistory(film, progress, duration, silent) {
     if (!film || film.segera) return;
     const key = historyKeyOf(film);
     if (!key) return;
@@ -359,20 +353,15 @@ let FILMS = [];
     if (nextDuration > 0 && nextProgress >= nextDuration - 15) {
       nextProgress = 0;
     }
-    const nextEpIndex = film.isSeries
-      ? (typeof epIndex === "number" && epIndex >= 0 ? epIndex : prev && typeof prev.epIndex === "number" ? prev.epIndex : 0)
-      : undefined;
-    const entryObj = {
-      id: String(film.id),
-      judul: film.judul || "",
-      progress: nextProgress,
-      duration: nextDuration,
-      updatedAt: Date.now()
-    };
-    if (nextEpIndex !== undefined) entryObj.epIndex = nextEpIndex;
-    const updated = [entryObj]
-      .concat(list.filter((entry) => historyKeyOf(entry) !== key))
-      .slice(0, HISTORY_MAX);
+    const updated = [
+      {
+        id: String(film.id),
+        judul: film.judul || "",
+        progress: nextProgress,
+        duration: nextDuration,
+        updatedAt: Date.now()
+      }
+    ].concat(list.filter((entry) => historyKeyOf(entry) !== key)).slice(0, HISTORY_MAX);
     writeHistory(updated);
     if (!silent) renderHistory();
   }
@@ -437,13 +426,9 @@ let FILMS = [];
         poster.appendChild(track);
       }
 
-      const epInfo =
-        film.isSeries && Array.isArray(film.episodes) && film.episodes.length > 0
-          ? (film.episodes[entry.epIndex] || film.episodes[0]).code
-          : "";
       const subText = hasProgress
-        ? (epInfo ? epInfo + " \u2022 " : "") + formatTime(entry.progress) + " / " + formatTime(entry.duration)
-        : epInfo || [splitGenre(film.genre)[0], film.tahun].filter(Boolean).join(" \u2022 ") || "Terakhir dibuka";
+        ? formatTime(entry.progress) + " / " + formatTime(entry.duration)
+        : [splitGenre(film.genre)[0], film.tahun].filter(Boolean).join(" \u2022 ") || "Terakhir dibuka";
 
       btn.append(poster, makeEl("span", "history-name", film.judul), makeEl("span", "history-sub", subText));
       btn.addEventListener("click", () => openModal(film));
@@ -530,40 +515,6 @@ let FILMS = [];
     return rows;
   }
 
-  function parseEpisodes(raw) {
-    const text = String(raw || "").trim();
-    if (!text) return [];
-    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    const list = [];
-    lines.forEach((line, idx) => {
-      const parts = line.split("|").map((p) => p.trim());
-      let code = "";
-      let title = "";
-      let url = "";
-      if (parts.length >= 3) {
-        code = parts[0];
-        title = parts[1];
-        url = parts.slice(2).join("|").trim();
-      } else if (parts.length === 2) {
-        code = parts[0];
-        url = parts[1];
-      } else if (/^https?:\/\//i.test(parts[0])) {
-        code = "Ep " + (idx + 1);
-        url = parts[0];
-      }
-      if (!url || !buildEmbedUrl(url)) return;
-      const m = /s(\d+)/i.exec(code);
-      const season = m ? Number(m[1]) : 1;
-      list.push({
-        code: code || "Ep " + (list.length + 1),
-        title: title,
-        url: url,
-        season: season
-      });
-    });
-    return list;
-  }
-
   function rowsToFilms(rows) {
     if (rows.length < 2) return [];
 
@@ -576,9 +527,7 @@ let FILMS = [];
       tahun: col(["tahun", "year"]),
       poster: col(["poster", "posterurl"]),
       deskripsi: col(["deskripsi", "sinopsis"]),
-      status: col(["status"]),
-      tipe: col(["tipe", "type", "jenis"]),
-      episodes: col(["episodes", "episode"])
+      status: col(["status"])
     };
     const val = (row, key) => (idx[key] >= 0 ? (row[idx[key]] || "").trim() : "");
 
@@ -586,15 +535,11 @@ let FILMS = [];
       .slice(1)
       .map((row, i) => {
         const video = val(row, "video");
-        const episodes = parseEpisodes(val(row, "episodes"));
-        const tipe = val(row, "tipe").toLowerCase();
-        const isSeries = tipe === "series" || episodes.length > 0;
         const segera = val(row, "status").toLowerCase() === "segera";
 
-        if (!video && episodes.length === 0 && !segera) return null;
+        if (!video && !segera) return null;
 
-        const defaultVideo = video || (episodes[0] ? episodes[0].url : "");
-        const ytId = youtubeId(defaultVideo);
+        const ytId = youtubeId(video);
         const poster = val(row, "poster");
         const film = {
           id: i + 1,
@@ -602,10 +547,8 @@ let FILMS = [];
           genre: val(row, "genre"),
           tahun: val(row, "tahun"),
           posterUrl: poster || (ytId ? "https://img.youtube.com/vi/" + ytId + "/hqdefault.jpg" : ""),
-          videoEmbedUrl: defaultVideo,
+          videoEmbedUrl: video,
           segera: segera,
-          isSeries: isSeries,
-          episodes: episodes,
           deskripsi: val(row, "deskripsi")
         };
         if (!poster && ytId) film.bannerUrl = "https://img.youtube.com/vi/" + ytId + "/maxresdefault.jpg";
@@ -815,13 +758,9 @@ let FILMS = [];
     const uniqueGenres = [...new Set(FILMS.flatMap((f) => splitGenre(f.genre)))].sort((a, b) =>
       a.localeCompare(b, "id", { sensitivity: "base" })
     );
-    const hasSeries = FILMS.some((f) => f.isSeries);
-    const genres = [FAVORITE_GENRE, ALL_GENRES]
-      .concat(hasSeries ? [SERIES_GENRE] : [])
-      .concat(uniqueGenres);
+    const genres = [FAVORITE_GENRE, ALL_GENRES, ...uniqueGenres];
     genres.forEach((g) => {
-      const label = g === FAVORITE_GENRE ? "\u2665 Favorit" : g === SERIES_GENRE ? "Series" : g;
-      const chip = makeEl("button", "chip", label);
+      const chip = makeEl("button", "chip", g === FAVORITE_GENRE ? "\u2665 Favorit" : g);
       chip.type = "button";
       chip.dataset.genre = g;
       chip.setAttribute("aria-pressed", String(g === state.genre));
@@ -872,9 +811,6 @@ let FILMS = [];
 
     if (film.segera) {
       poster.appendChild(makeEl("span", "card-soon", "Segera Hadir"));
-    } else if (film.isSeries) {
-      const countText = film.episodes && film.episodes.length > 0 ? "Series \u2022 " + film.episodes.length + " Eps" : "Series";
-      poster.appendChild(makeEl("span", "card-badge-series", countText));
     }
 
     const meta = makeEl("div", "card-meta");
@@ -906,8 +842,7 @@ let FILMS = [];
     }
     const matches = FILMS.filter((film) => {
       const genreOk =
-        state.genre === ALL_GENRES ||
-        (state.genre === SERIES_GENRE ? !!film.isSeries : splitGenre(film.genre).includes(state.genre));
+        state.genre === ALL_GENRES || splitGenre(film.genre).includes(state.genre);
       const text = (film.judul + " " + film.genre + " " + (film.tahun || "")).toLowerCase();
       return genreOk && (!q || text.includes(q));
     });
@@ -1007,7 +942,6 @@ let FILMS = [];
 
     const q = state.query.trim();
     if (state.genre === FAVORITE_GENRE) sectionTitle.textContent = "\u2665 Favorit Saya";
-    else if (state.genre === SERIES_GENRE) sectionTitle.textContent = "Series";
     else if (q) sectionTitle.textContent = "Hasil untuk \u201C" + q + "\u201D";
     else if (state.genre !== ALL_GENRES) sectionTitle.textContent = state.genre;
     else sectionTitle.textContent = "Semua Film";
@@ -1361,7 +1295,6 @@ let FILMS = [];
       "ui-on",
       "is-external",
       "is-moviebox",
-      "is-moviebox-series",
       "is-mb-compact"
     );
     playerWrap.style.removeProperty("--mb-scale");
@@ -1575,14 +1508,8 @@ let FILMS = [];
     if (!isDrive) {
       playerWrap.classList.add("is-external");
       if (isMoviebox) {
-        const isMovieboxSeries = !!(film.isSeries && (!film.episodes || film.episodes.length === 0));
         playerWrap.classList.add("is-moviebox");
-        if (isMovieboxSeries) {
-          playerWrap.classList.add("is-moviebox-series");
-          iframe.scrolling = "yes";
-        } else {
-          iframe.scrolling = "no";
-        }
+        iframe.scrolling = "no";
         syncMovieboxScale();
       }
       iframe.sandbox = "allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock";
@@ -1702,92 +1629,7 @@ let FILMS = [];
 
   let modalCloseTimer = null;
 
-  function startMediaForUrl(film, rawUrl) {
-    const url = String(rawUrl || "").trim();
-    const videoId = youtubeId(url);
-    if (videoId) {
-      controls.hidden = false;
-      setCoverImage(film);
-      startYouTube(film, videoId, player.session);
-    } else if (isDirectVideoUrl(url)) {
-      startDirectVideo({ ...film, videoEmbedUrl: url }, player.session);
-    } else {
-      startFallback({ ...film, videoEmbedUrl: url });
-    }
-  }
-
-  function renderEpisodePanel(film, activeIdx) {
-    if (!modalEpisodes || !epSeasons || !epList) return;
-    if (!film.isSeries || !Array.isArray(film.episodes) || film.episodes.length === 0) {
-      modalEpisodes.hidden = true;
-      epSeasons.replaceChildren();
-      epList.replaceChildren();
-      if (epNextBtn) epNextBtn.hidden = true;
-      return;
-    }
-
-    modalEpisodes.hidden = false;
-    const seasons = [...new Set(film.episodes.map((ep) => ep.season))].sort((a, b) => a - b);
-    const activeEp = film.episodes[activeIdx] || film.episodes[0];
-    let selectedSeason = activeEp ? activeEp.season : seasons[0];
-
-    const renderSeasonList = (seasonNum) => {
-      selectedSeason = seasonNum;
-      epSeasons.querySelectorAll(".ep-season-btn").forEach((btn) => {
-        const active = Number(btn.dataset.season) === seasonNum;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-selected", String(active));
-      });
-      epList.replaceChildren();
-      film.episodes.forEach((ep, idx) => {
-        if (seasons.length > 1 && ep.season !== seasonNum) return;
-        const btn = makeEl("button", "ep-btn" + (idx === player.epIndex ? " is-active" : ""));
-        btn.type = "button";
-        btn.appendChild(makeEl("span", "ep-btn__code", ep.code));
-        if (ep.title) btn.appendChild(makeEl("span", "ep-btn__title", ep.title));
-        btn.addEventListener("click", () => playEpisode(film, idx));
-        epList.appendChild(btn);
-      });
-    };
-
-    epSeasons.replaceChildren();
-    if (seasons.length > 1) {
-      epSeasons.hidden = false;
-      seasons.forEach((s) => {
-        const sBtn = makeEl("button", "ep-season-btn", "Season " + s);
-        sBtn.type = "button";
-        sBtn.dataset.season = String(s);
-        sBtn.setAttribute("role", "tab");
-        sBtn.addEventListener("click", () => renderSeasonList(s));
-        epSeasons.appendChild(sBtn);
-      });
-    } else {
-      epSeasons.hidden = true;
-    }
-
-    if (epNextBtn) {
-      const hasNext = activeIdx + 1 < film.episodes.length;
-      epNextBtn.hidden = !hasNext;
-      epNextBtn.onclick = hasNext ? () => playEpisode(film, activeIdx + 1) : null;
-    }
-
-    renderSeasonList(selectedSeason);
-  }
-
-  function playEpisode(film, epIndex) {
-    if (!film.isSeries || !film.episodes[epIndex]) return;
-    teardownPlayer();
-    player.film = film;
-    player.epIndex = epIndex;
-    const ep = film.episodes[epIndex];
-    $("#modalTitle").textContent = film.judul + " \u2014 " + ep.code + (ep.title ? " (" + ep.title + ")" : "");
-    recordHistory(film, 0, 0, false, epIndex);
-    renderEpisodePanel(film, epIndex);
-    playerWrap.classList.add("ui-on");
-    startMediaForUrl(film, ep.url);
-  }
-
-  function openModal(film, requestedEpIndex) {
+  function openModal(film) {
     if (modalCloseTimer) {
       clearTimeout(modalCloseTimer);
       modalCloseTimer = null;
@@ -1797,31 +1639,14 @@ let FILMS = [];
     teardownPlayer();
     player.film = film;
     trackView(film);
+    recordHistory(film);
 
-    let epIndex = 0;
-    if (film.isSeries && Array.isArray(film.episodes) && film.episodes.length > 0) {
-      if (typeof requestedEpIndex === "number" && film.episodes[requestedEpIndex]) {
-        epIndex = requestedEpIndex;
-      } else {
-        const saved = findHistoryEntry(film);
-        if (saved && typeof saved.epIndex === "number" && film.episodes[saved.epIndex]) {
-          epIndex = saved.epIndex;
-        }
-      }
-    }
-    player.epIndex = epIndex;
-    recordHistory(film, undefined, undefined, false, epIndex);
-
-    const activeEp = film.isSeries && film.episodes[epIndex] ? film.episodes[epIndex] : null;
-    $("#modalTitle").textContent = activeEp
-      ? film.judul + " \u2014 " + activeEp.code + (activeEp.title ? " (" + activeEp.title + ")" : "")
-      : film.judul;
+    $("#modalTitle").textContent = film.judul;
     modalDesc.textContent = film.deskripsi || "";
     modalDesc.hidden = !film.deskripsi;
     const views = viewsOf(film);
     const viewsText = views > 0 ? views.toLocaleString("id-ID") + " tayangan" : "";
-    const epCountText = film.isSeries && film.episodes.length > 0 ? film.episodes.length + " Episode" : "";
-    const metaText = [film.genre, film.tahun, epCountText, viewsText].filter(Boolean).join(" \u2022 ");
+    const metaText = [film.genre, film.tahun, viewsText].filter(Boolean).join(" \u2022 ");
     modalMeta.textContent = metaText;
     modalMeta.hidden = !metaText;
     if (modalFav) {
@@ -1829,7 +1654,6 @@ let FILMS = [];
       setFavButtonState(modalFav, isFavorite(film.id));
     }
 
-    renderEpisodePanel(film, epIndex);
     renderRelated(film);
     if (modalInfo) modalInfo.scrollTop = 0;
 
@@ -1842,7 +1666,16 @@ let FILMS = [];
       history.pushState({ filmId: film.id }, "", targetHash);
     }
 
-    startMediaForUrl(film, activeEp ? activeEp.url : film.videoEmbedUrl);
+    const videoId = youtubeId(film.videoEmbedUrl);
+    if (videoId) {
+      controls.hidden = false;
+      setCoverImage(film);
+      startYouTube(film, videoId, player.session);
+    } else if (isDirectVideoUrl(film.videoEmbedUrl)) {
+      startDirectVideo(film, player.session);
+    } else {
+      startFallback(film);
+    }
     modalClose.focus();
   }
 

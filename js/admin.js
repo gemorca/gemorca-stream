@@ -1,7 +1,7 @@
-(function () {
+﻿(function () {
     "use strict";
 
-    var WEBAPP_URL = (window.GEMORCA_CONFIG && window.GEMORCA_CONFIG.GAS_URL) || "";
+    var WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxH2gkvlnwA_g0KXvMh1rS9TBh99v_Qe494pxUR7VOWS5CulTqQqQaZZNcJOJHppe2T9w/exec";
     var REQUEST_TIMEOUT_MS = 45000;
     var MIN_YEAR = 1900;
     var VIEW_TITLES = { login: "adminLoginTitle", list: "adminListTitle", form: "adminFormTitle", bulk: "adminBulkTitle" };
@@ -45,12 +45,7 @@
     var rowInput = byId("adminRow");
     var submitBtn = byId("adminSubmit");
     var cancelBtn = byId("adminCancel");
-    var tipeInput = byId("adminTipe");
-    var videoField = byId("adminVideoField");
     var videoInput = byId("adminVideo");
-    var episodesField = byId("adminEpisodesField");
-    var episodesList = byId("adminEpisodesList");
-    var addEpisodeBtn = byId("adminAddEpisode");
     var judulInput = byId("adminJudul");
     var genreInput = byId("adminGenre");
     var genreEntry = byId("adminGenreEntry");
@@ -841,88 +836,9 @@
         });
     }
 
-    function parseEpisodeLines(raw) {
-        var text = String(raw || "").trim();
-        if (!text) return [];
-        return text.split(/\r?\n/).map(function (line) {
-            return line.trim();
-        }).filter(Boolean).map(function (line, idx) {
-            var parts = line.split("|").map(function (p) { return p.trim(); });
-            if (parts.length >= 3) return { code: parts[0], title: parts[1], url: parts.slice(2).join("|").trim() };
-            if (parts.length === 2) return { code: parts[0], title: "", url: parts[1] };
-            return { code: "S1E" + (idx + 1), title: "", url: parts[0] };
-        });
-    }
-
-    function addEpisodeRow(code, title, url) {
-        if (!episodesList) return;
-        var row = el("div", "admin-ep-row");
-        var nextNum = episodesList.children.length + 1;
-        var codeIn = document.createElement("input");
-        codeIn.type = "text";
-        codeIn.placeholder = "S1E" + nextNum;
-        codeIn.value = code !== undefined ? code : "S1E" + nextNum;
-        codeIn.setAttribute("aria-label", "Kode episode");
-
-        var titleIn = document.createElement("input");
-        titleIn.type = "text";
-        titleIn.placeholder = "Judul (opsional)";
-        titleIn.value = title || "";
-        titleIn.setAttribute("aria-label", "Judul episode");
-
-        var urlIn = document.createElement("input");
-        urlIn.type = "url";
-        urlIn.inputMode = "url";
-        urlIn.placeholder = "https://movieboxonline.net/...";
-        urlIn.value = url || "";
-        urlIn.setAttribute("aria-label", "URL video episode");
-        urlIn.addEventListener("input", syncStatusLock);
-
-        var rmBtn = el("button", "admin-ep-remove", "\u00D7");
-        rmBtn.type = "button";
-        rmBtn.setAttribute("aria-label", "Hapus episode");
-        rmBtn.addEventListener("click", function () {
-            row.remove();
-            syncStatusLock();
-        });
-
-        row.append(codeIn, titleIn, urlIn, rmBtn);
-        episodesList.appendChild(row);
-    }
-
-    function readEpisodeRows() {
-        if (!episodesList) return [];
-        var rows = [];
-        Array.prototype.forEach.call(episodesList.querySelectorAll(".admin-ep-row"), function (row, idx) {
-            var inputs = row.querySelectorAll("input");
-            var code = (inputs[0] && inputs[0].value.trim()) || ("S1E" + (idx + 1));
-            var title = (inputs[1] && inputs[1].value.trim()) || "";
-            var url = (inputs[2] && inputs[2].value.trim()) || "";
-            if (url) rows.push({ code: code, title: title, url: url });
-        });
-        return rows;
-    }
-
-    function serializeEpisodeRows() {
-        return readEpisodeRows().map(function (ep) {
-            return ep.title ? (ep.code + " | " + ep.title + " | " + ep.url) : (ep.code + " | " + ep.url);
-        }).join("\n");
-    }
-
-    function syncTipeMode() {
-        if (!tipeInput || !videoField || !episodesField) return;
-        var isSeries = tipeInput.value === "series";
-        videoField.hidden = false;
-        episodesField.hidden = !isSeries;
-        syncStatusLock();
-    }
-
     function readForm() {
-        var tipe = tipeInput && tipeInput.value === "series" ? "series" : "film";
         return {
-            tipe: tipe,
             video: videoInput.value.trim(),
-            episodes: tipe === "series" ? serializeEpisodeRows() : "",
             judul: judulInput.value.trim(),
             genre: genreInput.value.trim(),
             tahun: tahunInput.value.trim(),
@@ -941,10 +857,7 @@
             statusHint.hidden = false;
             return;
         }
-        var hasSeriesVideo = tipeInput && tipeInput.value === "series" && readEpisodeRows().some(function (ep) {
-            return isValidVideo(ep.url);
-        });
-        if (isValidVideo(videoInput.value) || hasSeriesVideo) {
+        if (isValidVideo(videoInput.value)) {
             statusInput.value = "";
             statusInput.disabled = true;
             statusHint.textContent = "Status otomatis menjadi Tayang karena URL video diisi.";
@@ -1096,21 +1009,12 @@
         posterImg.removeAttribute("src");
         genreEntry.value = "";
         closeGenreSuggestions();
-        if (episodesList) episodesList.textContent = "";
         editingOriginal = null;
 
         if (item) {
-            var itemIsSeries = String(item.tipe || "").trim().toLowerCase() === "series" || String(item.episodes || "").trim() !== "";
-            formTitle.textContent = itemIsSeries ? "Ubah Series" : "Ubah Film";
+            formTitle.textContent = "Ubah Film";
             rowInput.value = item.row;
-            if (tipeInput) tipeInput.value = itemIsSeries ? "series" : "film";
             videoInput.value = item.video || "";
-            if (itemIsSeries) {
-                var eps = parseEpisodeLines(item.episodes);
-                if (eps.length > 0) {
-                    eps.forEach(function (ep) { addEpisodeRow(ep.code, ep.title, ep.url); });
-                }
-            }
             judulInput.value = item.judul || "";
             setGenreTags(splitGenreText(item.genre));
             tahunInput.value = item.tahun || "";
@@ -1122,10 +1026,9 @@
         } else {
             formTitle.textContent = "Tambah Film";
             rowInput.value = "";
-            if (tipeInput) tipeInput.value = "film";
             setGenreTags([]);
         }
-        syncTipeMode();
+        syncStatusLock();
         formSnapshot = serializeForm();
         showView("form");
     }
@@ -1143,29 +1046,13 @@
 
     function validateFilmValues(values) {
         var soon = values.status === "segera";
-        var isSeries = values.tipe === "series";
         if (soon && !values.judul) return { key: "judul", message: "Isi judul untuk film Segera hadir." };
+        if (!values.video && !soon) return { key: "video", message: "Isi URL video terlebih dahulu." };
         if (values.video && !isValidVideo(values.video)) {
             return {
                 key: "video",
-                message: "URL video harus tautan https dari YouTube, Google Drive, atau Moviebox."
+                message: "URL video harus tautan https dari YouTube atau Google Drive. Tautan lain tidak akan tampil di beranda."
             };
-        }
-        if (isSeries) {
-            var eps = parseEpisodeLines(values.episodes);
-            if (!values.video && eps.length === 0 && !soon) {
-                return { key: "video", message: "Isi URL Video (untuk Moviebox 1 link) atau tambahkan minimal 1 episode." };
-            }
-            for (var i = 0; i < eps.length; i++) {
-                if (!isValidVideo(eps[i].url)) {
-                    return {
-                        key: "episodes",
-                        message: "URL episode '" + eps[i].code + "' harus tautan https yang valid (Moviebox / YouTube / Google Drive)."
-                    };
-                }
-            }
-        } else {
-            if (!values.video && !soon) return { key: "video", message: "Isi URL video terlebih dahulu." };
         }
         if (values.poster && !isHttps(values.poster)) {
             return { key: "poster", message: "URL poster harus diawali https://." };
@@ -1183,8 +1070,7 @@
     function validateForm() {
         var problem = validateFilmValues(readForm());
         if (!problem) return null;
-        var firstEpUrl = episodesList ? episodesList.querySelector(".admin-ep-row input[type='url']") : null;
-        var fieldMap = { judul: judulInput, video: videoInput, episodes: firstEpUrl || addEpisodeBtn, poster: posterInput, tahun: tahunInput };
+        var fieldMap = { judul: judulInput, video: videoInput, poster: posterInput, tahun: tahunInput };
         return { field: fieldMap[problem.key] || judulInput, message: problem.message };
     }
 
@@ -1406,9 +1292,6 @@
     });
 
     buildSwal();
-
-    if (tipeInput) tipeInput.addEventListener("change", syncTipeMode);
-    if (addEpisodeBtn) addEpisodeBtn.addEventListener("click", function () { addEpisodeRow(); });
 
     if (window.location.pathname === ADMIN_PATH) {
         openAdmin();
