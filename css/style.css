@@ -3327,27 +3327,48 @@ textarea {
     height: auto;
     min-height: 0;
   }
-
-  .player-wrap.is-moviebox .player-host iframe:not(:fullscreen) {
-    width: 108%;
-    height: calc(108% + 220px);
-    top: -126px;
-    transform: scale(0.9259);
-    transform-origin: top left;
-  }
 }
 
-@media (min-width: 600px) {
-  .player-wrap.is-moviebox .player {
-    aspect-ratio: 16 / 8.95;
-  }
+.player-wrap.is-moviebox.is-mb-compact .player {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  min-height: 0;
+}
 
-  .player-wrap.is-moviebox .player-host iframe:not(:fullscreen) {
-    top: -120px;
-    left: -28px;
-    width: calc(133.3333% + 56px);
-    height: calc(100% + 220px);
-  }
+.player-wrap.is-moviebox.is-mb-compact .player-host iframe {
+  top: calc(-136.08px * var(--mb-scale, 0.925926));
+  left: 0;
+  width: 486px;
+  height: 540px;
+  transform: scale(var(--mb-scale, 0.925926));
+  transform-origin: top left;
+}
+
+.player-wrap.is-moviebox:not(.is-mb-compact) .player {
+  aspect-ratio: 16 / 8.95;
+}
+
+.player-wrap.is-moviebox:not(.is-mb-compact) .player-host iframe {
+  top: -120px;
+  left: -28px;
+  width: calc(133.3333% + 56px);
+  height: calc(100% + 220px);
+}
+
+.player-wrap.is-external.is-moviebox .player-host iframe:fullscreen {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+
+.player-wrap.is-external.is-moviebox .player-host iframe:-webkit-full-screen {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
 }
 
 .player-wrap.is-external .modal-bar {

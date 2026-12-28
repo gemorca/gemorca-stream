@@ -75,6 +75,8 @@ let FILMS = [];
   const HISTORY_MAX = 8;
   const HISTORY_SAVE_INTERVAL_MS = 5000;
   const IFRAME_LOAD_TIMEOUT_MS = 7500;
+  const MOVIEBOX_VIRTUAL_WIDTH = 486;
+  const MOVIEBOX_COMPACT_MAX = 600;
   const HLS_CDN_URL = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
   const SPEED_RATES = [1, 1.25, 1.5, 2, 0.75];
   const SHEET_CACHE_KEY = "gemorcafilm_sheet_cache";
@@ -1286,7 +1288,16 @@ let FILMS = [];
     player.film = null;
     playerHost.textContent = "";
     playerHost.classList.remove("is-yt");
-    playerWrap.classList.remove("is-playing", "is-paused", "is-muted", "ui-on", "is-external", "is-moviebox");
+    playerWrap.classList.remove(
+      "is-playing",
+      "is-paused",
+      "is-muted",
+      "ui-on",
+      "is-external",
+      "is-moviebox",
+      "is-mb-compact"
+    );
+    playerWrap.style.removeProperty("--mb-scale");
     playerError.hidden = true;
     playerError.textContent = "";
     playerCover.hidden = true;
@@ -1437,6 +1448,26 @@ let FILMS = [];
     video.src = src;
   }
 
+  function syncMovieboxScale() {
+    if (!playerWrap.classList.contains("is-moviebox")) return;
+    const width = playerHost.clientWidth;
+    if (width <= 0) return;
+    if (width < MOVIEBOX_COMPACT_MAX) {
+      playerWrap.classList.add("is-mb-compact");
+      playerWrap.style.setProperty("--mb-scale", (width / MOVIEBOX_VIRTUAL_WIDTH).toFixed(6));
+    } else {
+      playerWrap.classList.remove("is-mb-compact");
+      playerWrap.style.removeProperty("--mb-scale");
+    }
+  }
+
+  if ("ResizeObserver" in window) {
+    const mbObserver = new ResizeObserver(() => syncMovieboxScale());
+    mbObserver.observe(playerHost);
+  } else {
+    window.addEventListener("resize", syncMovieboxScale);
+  }
+
   function startFallback(film) {
     const src = buildEmbedUrl(film.videoEmbedUrl);
     if (!src) {
@@ -1479,6 +1510,7 @@ let FILMS = [];
       if (isMoviebox) {
         playerWrap.classList.add("is-moviebox");
         iframe.scrolling = "no";
+        syncMovieboxScale();
       }
       iframe.sandbox = "allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock";
     }
