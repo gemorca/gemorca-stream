@@ -1,7 +1,7 @@
-﻿(function () {
+(function () {
     "use strict";
 
-    var WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzn5xIBMs9lJZGwU-XpRDN4Vf1DbefPUNUkU0XXvOTvae41lqe-dcG6NVYRXoP2bkVNtA/exec";
+    var WEBAPP_URL = (window.GEMORCA_CONFIG && window.GEMORCA_CONFIG.GAS_URL) || "";
     var REQUEST_TIMEOUT_MS = 45000;
     var MIN_YEAR = 1900;
     var VIEW_TITLES = { login: "adminLoginTitle", list: "adminListTitle", form: "adminFormTitle", bulk: "adminBulkTitle" };

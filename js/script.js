@@ -1,4 +1,5 @@
-﻿const SPREADSHEET_ID = "11VogAqU5M_KMquCA3gpnIyHAt--_icOGRaWmKm-dUK4";
+const CFG = window.GEMORCA_CONFIG || {};
+const SPREADSHEET_ID = CFG.SPREADSHEET_ID || "";
 const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv`;
 let FILMS = [];
 
@@ -81,8 +82,7 @@ let FILMS = [];
   const SPEED_RATES = [1, 1.25, 1.5, 2, 0.75];
   const SHEET_CACHE_KEY = "gemorcafilm_sheet_cache";
   const SHEET_CACHE_TTL_MS = 5 * 60 * 1000;
-  const STATS_URL =
-    "https://script.google.com/macros/s/AKfycbzn5xIBMs9lJZGwU-XpRDN4Vf1DbefPUNUkU0XXvOTvae41lqe-dcG6NVYRXoP2bkVNtA/exec";
+  const STATS_URL = CFG.GAS_URL || "";
   const VIEWS_CACHE_KEY = "gemorcafilm_views_cache";
   const VIEWED_KEY = "gemorcafilm_viewed";
   const RELATED_MAX = 6;
