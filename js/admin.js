@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     "use strict";
 
     var WEBAPP_URL = (window.GEMORCA_CONFIG && window.GEMORCA_CONFIG.GAS_URL) || "";
@@ -52,6 +52,9 @@
     var genreTagsBox = byId("adminGenreTags");
     var genreSuggest = byId("adminGenreSuggest");
     var tahunInput = byId("adminTahun");
+    var seriInput = byId("adminSeri");
+    var urutanInput = byId("adminUrutan");
+    var seriDatalist = byId("adminSeriList");
     var posterInput = byId("adminPoster");
     var deskripsiInput = byId("adminDeskripsi");
     var statusInput = byId("adminStatus");
@@ -842,6 +845,8 @@
             judul: judulInput.value.trim(),
             genre: genreInput.value.trim(),
             tahun: tahunInput.value.trim(),
+            seri: seriInput.value.trim(),
+            urutan: urutanInput.value.trim(),
             poster: posterInput.value.trim(),
             deskripsi: deskripsiInput.value.trim(),
             status: statusInput.value === "segera" ? "segera" : ""
@@ -933,14 +938,57 @@
     }
 
     function addGenreTag(raw) {
-        var tag = String(raw || "").trim();
-        if (!tag) return;
-        var exists = genreTags.some(function (t) {
-            return t.toLowerCase() === tag.toLowerCase();
+        var parts = splitGenreText(raw);
+        if (!parts.length) {
+            genreEntry.value = "";
+            closeGenreSuggestions();
+            return;
+        }
+        var next = genreTags.slice();
+        var changed = false;
+        parts.forEach(function (tag) {
+            var exists = next.some(function (t) {
+                return t.toLowerCase() === tag.toLowerCase();
+            });
+            if (!exists) {
+                next.push(tag);
+                changed = true;
+            }
         });
-        if (!exists) setGenreTags(genreTags.concat(tag));
+        if (changed) setGenreTags(next);
         genreEntry.value = "";
         closeGenreSuggestions();
+    }
+
+    function commitPendingGenre() {
+        if (genreEntry.value.trim()) addGenreTag(genreEntry.value);
+    }
+
+    function collectKnownSeries() {
+        var seen = {};
+        var list = [];
+        currentItems.forEach(function (item) {
+            var s = String(item.seri || "").trim();
+            if (!s) return;
+            var key = s.toLowerCase();
+            if (!seen[key]) {
+                seen[key] = true;
+                list.push(s);
+            }
+        });
+        return list.sort(function (a, b) {
+            return a.localeCompare(b, "id", { sensitivity: "base" });
+        });
+    }
+
+    function refreshSeriDatalist() {
+        if (!seriDatalist) return;
+        seriDatalist.textContent = "";
+        collectKnownSeries().forEach(function (s) {
+            var opt = document.createElement("option");
+            opt.value = s;
+            seriDatalist.appendChild(opt);
+        });
     }
 
     function removeGenreTag(tag) {
@@ -1009,6 +1057,7 @@
         posterImg.removeAttribute("src");
         genreEntry.value = "";
         closeGenreSuggestions();
+        refreshSeriDatalist();
         editingOriginal = null;
 
         if (item) {
@@ -1018,6 +1067,8 @@
             judulInput.value = item.judul || "";
             setGenreTags(splitGenreText(item.genre));
             tahunInput.value = item.tahun || "";
+            seriInput.value = item.seri || "";
+            urutanInput.value = item.urutan !== undefined && item.urutan !== null ? String(item.urutan) : "";
             posterInput.value = item.poster || "";
             deskripsiInput.value = item.deskripsi || "";
             statusInput.value = isSoon(item) ? "segera" : "";
@@ -1064,13 +1115,21 @@
                 return { key: "tahun", message: "Tahun harus 4 digit, antara " + MIN_YEAR + " dan " + maxYear + "." };
             }
         }
+        if (values.urutan) {
+            if (!values.seri) {
+                return { key: "seri", message: "Isi Nama Seri jika Urutan Seri diisi." };
+            }
+            if (!/^\d+$/.test(values.urutan) || Number(values.urutan) < 1) {
+                return { key: "urutan", message: "Urutan Seri harus angka bulat minimal 1." };
+            }
+        }
         return null;
     }
 
     function validateForm() {
         var problem = validateFilmValues(readForm());
         if (!problem) return null;
-        var fieldMap = { judul: judulInput, video: videoInput, poster: posterInput, tahun: tahunInput };
+        var fieldMap = { judul: judulInput, video: videoInput, poster: posterInput, tahun: tahunInput, seri: seriInput, urutan: urutanInput };
         return { field: fieldMap[problem.key] || judulInput, message: problem.message };
     }
 
@@ -1105,6 +1164,8 @@
             judul: row.querySelector("[data-field='judul']").value.trim(),
             genre: row.querySelector("[data-field='genre']").value.trim(),
             tahun: row.querySelector("[data-field='tahun']").value.trim(),
+            seri: row.querySelector("[data-field='seri']").value.trim(),
+            urutan: row.querySelector("[data-field='urutan']").value.trim(),
             poster: row.querySelector("[data-field='poster']").value.trim(),
             video: row.querySelector("[data-field='video']").value.trim(),
             deskripsi: row.querySelector("[data-field='deskripsi']").value.trim(),
@@ -1113,7 +1174,7 @@
     }
 
     function isBulkRowEmpty(values) {
-        return !values.judul && !values.genre && !values.tahun && !values.poster && !values.video && !values.deskripsi;
+        return !values.judul && !values.genre && !values.tahun && !values.seri && !values.urutan && !values.poster && !values.video && !values.deskripsi;
     }
 
     function isBulkDirty() {
@@ -1150,6 +1211,8 @@
         var fJudul = makeBulkField("Judul", "input", "text", { "data-field": "judul", placeholder: "Judul film", full: true });
         var fGenre = makeBulkField("Genre", "input", "text", { "data-field": "genre", placeholder: "Aksi, Drama" });
         var fTahun = makeBulkField("Tahun", "input", "number", { "data-field": "tahun", inputmode: "numeric", min: String(MIN_YEAR), step: "1", placeholder: "2025" });
+        var fSeri = makeBulkField("Nama Seri", "input", "text", { "data-field": "seri", list: "adminSeriList", placeholder: "Asih (opsional)" });
+        var fUrutan = makeBulkField("Urutan Seri", "input", "number", { "data-field": "urutan", inputmode: "numeric", min: "1", step: "1", placeholder: "1, 2, ..." });
         var fPoster = makeBulkField("URL Poster", "input", "url", { "data-field": "poster", inputmode: "url", placeholder: "https://...", full: true });
         var fVideo = makeBulkField("URL Video", "input", "url", { "data-field": "video", inputmode: "url", placeholder: "https://youtube.com/... atau drive.google.com/...", full: true });
         var fStatus = makeBulkField("Status", "select", "", { "data-field": "status" });
@@ -1171,6 +1234,8 @@
             fJudul.ctrl.value = initial.judul || "";
             fGenre.ctrl.value = initial.genre || "";
             fTahun.ctrl.value = initial.tahun || "";
+            fSeri.ctrl.value = initial.seri || "";
+            fUrutan.ctrl.value = initial.urutan !== undefined && initial.urutan !== null ? String(initial.urutan) : "";
             fPoster.ctrl.value = initial.poster || "";
             fVideo.ctrl.value = initial.video || "";
             fDesk.ctrl.value = initial.deskripsi || "";
@@ -1181,13 +1246,14 @@
             }
         }
 
-        grid.append(fJudul.wrap, fGenre.wrap, fTahun.wrap, fPoster.wrap, fVideo.wrap, fStatus.wrap, fDesk.wrap);
+        grid.append(fJudul.wrap, fGenre.wrap, fTahun.wrap, fSeri.wrap, fUrutan.wrap, fPoster.wrap, fVideo.wrap, fStatus.wrap, fDesk.wrap);
         card.append(head, grid);
         bulkList.appendChild(card);
         reindexBulkRows();
     }
 
     function openBulk() {
+        refreshSeriDatalist();
         bulkList.textContent = "";
         addBulkRow(null);
         addBulkRow(null);
@@ -1235,6 +1301,7 @@
         e.preventDefault();
         if (saving) return;
 
+        commitPendingGenre();
         var problem = validateForm();
         if (problem) {
             Dialog.fire({ icon: "warning", title: "Periksa kembali isian", text: problem.message }).then(function () {
@@ -1463,7 +1530,19 @@
     });
 
     genreEntry.addEventListener("input", function () {
+        var val = genreEntry.value;
+        if (val.indexOf(",") !== -1) {
+            var parts = val.split(",");
+            var tail = parts.pop();
+            var head = parts.join(",");
+            if (head.trim()) addGenreTag(head);
+            genreEntry.value = tail.replace(/^\s+/, "");
+        }
         renderGenreSuggestions(genreEntry.value);
+    });
+
+    genreEntry.addEventListener("blur", function () {
+        commitPendingGenre();
     });
 
     genreEntry.addEventListener("keydown", function (e) {

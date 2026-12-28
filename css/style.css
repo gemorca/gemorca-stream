@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --bg: #0f1013;
   --surface: #171a20;
   --surface-2: #20242c;
@@ -3462,6 +3462,50 @@ textarea {
 .related-item:hover .related-name,
 .related-item:focus-visible .related-name {
   color: var(--accent-strong);
+}
+
+.series-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.series-head .related-title {
+  margin: 0;
+}
+
+.series-next {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.82rem;
+}
+
+.series-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.related-item.is-current {
+  cursor: default;
+}
+
+.related-item.is-current .related-poster {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(214, 40, 57, 0.35);
+}
+
+.related-item.is-current .series-badge,
+.related-item.is-current .related-name {
+  color: var(--accent-strong);
+}
+
+.related-item:disabled:not(.is-current) {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 button.nav-link {

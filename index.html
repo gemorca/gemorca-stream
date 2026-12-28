@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -267,6 +267,13 @@
       <div class="modal-info">
         <p class="modal-meta" id="modalMeta"></p>
         <p class="modal-desc" id="modalDesc"></p>
+        <section class="related series" id="modalSeries" aria-labelledby="seriesTitle" hidden>
+          <div class="series-head">
+            <h4 class="related-title" id="seriesTitle">Dalam Seri Ini</h4>
+            <button type="button" class="btn btn-primary series-next" id="seriesNextBtn" hidden></button>
+          </div>
+          <ul class="related-list" id="seriesList"></ul>
+        </section>
         <section class="related" id="modalRelated" aria-labelledby="relatedTitle" hidden>
           <h4 class="related-title" id="relatedTitle">Film serupa</h4>
           <ul class="related-list" id="relatedList"></ul>
@@ -420,6 +427,15 @@
           <div class="admin-field admin-field--full">
             <label for="adminTahun">Tahun</label>
             <input type="number" id="adminTahun" inputmode="numeric" min="1900" step="1">
+          </div>
+          <div class="admin-field">
+            <label for="adminSeri">Nama Seri</label>
+            <input type="text" id="adminSeri" list="adminSeriList" placeholder="Contoh: Asih (opsional)" autocomplete="off">
+            <datalist id="adminSeriList"></datalist>
+          </div>
+          <div class="admin-field">
+            <label for="adminUrutan">Urutan Seri</label>
+            <input type="number" id="adminUrutan" inputmode="numeric" min="1" step="1" placeholder="1, 2, ... (opsional)">
           </div>
           <div class="admin-field admin-field--full">
             <label for="adminPoster">URL Poster</label>

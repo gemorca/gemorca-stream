@@ -61,6 +61,10 @@ let FILMS = [];
   const historyList = $("#historyList");
   const historyClear = $("#historyClear");
   const modalInfo = $(".modal-info");
+  const modalSeries = $("#modalSeries");
+  const seriesTitle = $("#seriesTitle");
+  const seriesNextBtn = $("#seriesNextBtn");
+  const seriesList = $("#seriesList");
   const modalRelated = $("#modalRelated");
   const relatedList = $("#relatedList");
   const navInstall = $("#navInstall");
@@ -527,7 +531,9 @@ let FILMS = [];
       tahun: col(["tahun", "year"]),
       poster: col(["poster", "posterurl"]),
       deskripsi: col(["deskripsi", "sinopsis"]),
-      status: col(["status"])
+      status: col(["status"]),
+      seri: col(["seri", "series", "koleksi"]),
+      urutan: col(["urutan", "part", "bagian", "order"])
     };
     const val = (row, key) => (idx[key] >= 0 ? (row[idx[key]] || "").trim() : "");
 
@@ -541,11 +547,14 @@ let FILMS = [];
 
         const ytId = youtubeId(video);
         const poster = val(row, "poster");
+        const rawOrder = parseInt(val(row, "urutan"), 10);
         const film = {
           id: i + 1,
           judul: val(row, "judul"),
           genre: val(row, "genre"),
           tahun: val(row, "tahun"),
+          seri: val(row, "seri"),
+          urutan: Number.isFinite(rawOrder) && rawOrder > 0 ? rawOrder : 0,
           posterUrl: poster || (ytId ? "https://img.youtube.com/vi/" + ytId + "/hqdefault.jpg" : ""),
           videoEmbedUrl: video,
           segera: segera,
@@ -1654,6 +1663,7 @@ let FILMS = [];
       setFavButtonState(modalFav, isFavorite(film.id));
     }
 
+    renderSeries(film);
     renderRelated(film);
     if (modalInfo) modalInfo.scrollTop = 0;
 
@@ -2303,11 +2313,104 @@ let FILMS = [];
     }).catch(() => { });
   }
 
+  function seriesKey(film) {
+    return String((film && film.seri) || "").trim().toLowerCase();
+  }
+
+  function seriesFilms(film) {
+    const key = seriesKey(film);
+    if (!key) return [];
+    const list = FILMS.filter((f) => seriesKey(f) === key && ((!f.segera && f.videoEmbedUrl) || f.id === film.id || f.segera));
+    return list.sort((a, b) => {
+      if (a.urutan && b.urutan && a.urutan !== b.urutan) return a.urutan - b.urutan;
+      if (a.urutan !== b.urutan) return a.urutan ? -1 : 1;
+      const ya = parseInt(String(a.tahun || "").trim(), 10) || 9999;
+      const yb = parseInt(String(b.tahun || "").trim(), 10) || 9999;
+      if (ya !== yb) return ya - yb;
+      return a.id - b.id;
+    });
+  }
+
+  function renderSeries(film) {
+    if (!modalSeries || !seriesList) return;
+    const films = seriesFilms(film);
+    seriesList.replaceChildren();
+    if (films.length < 2) {
+      modalSeries.hidden = true;
+      if (seriesNextBtn) seriesNextBtn.hidden = true;
+      return;
+    }
+
+    modalSeries.hidden = false;
+    if (seriesTitle) seriesTitle.textContent = "Seri " + String(film.seri).trim();
+
+    const curIdx = films.findIndex((f) => f.id === film.id);
+    const nextPlayable = curIdx >= 0 ? films.slice(curIdx + 1).find((f) => !f.segera && f.videoEmbedUrl) : null;
+    if (seriesNextBtn) {
+      if (nextPlayable) {
+        const nextNum = nextPlayable.urutan || (films.indexOf(nextPlayable) + 1);
+        seriesNextBtn.textContent = "Lanjut Bagian " + nextNum + ": " + nextPlayable.judul;
+        seriesNextBtn.hidden = false;
+        seriesNextBtn.onclick = () => openModal(nextPlayable);
+      } else {
+        seriesNextBtn.hidden = true;
+        seriesNextBtn.onclick = null;
+      }
+    }
+
+    films.forEach((f, idx) => {
+      const li = document.createElement("li");
+      const btn = makeEl("button", "related-item");
+      btn.type = "button";
+      const isCurrent = f.id === film.id;
+      const isSoon = !!(f.segera || !f.videoEmbedUrl);
+      const partNum = f.urutan || (idx + 1);
+
+      if (isCurrent) {
+        btn.classList.add("is-current");
+        btn.disabled = true;
+        btn.setAttribute("aria-current", "true");
+      } else if (isSoon) {
+        btn.disabled = true;
+      } else {
+        btn.setAttribute("aria-label", "Tonton Bagian " + partNum + ": " + f.judul);
+        btn.addEventListener("click", () => openModal(f));
+      }
+
+      const poster = makeEl("div", "related-poster");
+      const src = f.posterUrl || f.bannerUrl;
+      if (src) {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        poster.appendChild(img);
+      }
+      btn.appendChild(poster);
+
+      const badgeText = isCurrent
+        ? "Bagian " + partNum + " \u2022 Diputar"
+        : isSoon
+          ? "Bagian " + partNum + " \u2022 Segera"
+          : "Bagian " + partNum;
+      btn.appendChild(makeEl("span", "series-badge", badgeText));
+      btn.appendChild(makeEl("span", "related-name", f.judul));
+      li.appendChild(btn);
+      seriesList.appendChild(li);
+    });
+  }
+
   function relatedFilms(film) {
     const genres = splitGenre(film.genre).map((g) => g.toLowerCase());
     if (!genres.length) return [];
+    const curSeries = seriesKey(film);
     const newest = compareFilms("newest");
-    return FILMS.filter((f) => f.id !== film.id && !f.segera && f.videoEmbedUrl)
+    return FILMS.filter((f) => {
+      if (f.id === film.id || f.segera || !f.videoEmbedUrl) return false;
+      if (curSeries && seriesKey(f) === curSeries) return false;
+      return true;
+    })
       .map((f) => {
         const shared = splitGenre(f.genre).filter((g) => genres.includes(g.toLowerCase())).length;
         return { film: f, shared: shared };
