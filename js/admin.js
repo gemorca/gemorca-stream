@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
     "use strict";
 
     var WEBAPP_URL = (window.GEMORCA_CONFIG && window.GEMORCA_CONFIG.GAS_URL) || "";
