@@ -86,8 +86,7 @@ function mapDetailToFilm(detail, type, fallbackOverview) {
 async function fetchDetailWithFallback(type, id, auth) {
     const detail = await tmdbFetch("/" + type + "/" + id, {
         language: "id-ID",
-        append_to_response: "images",
-        include_image_language: "id,en,null"
+        append_to_response: "images"
     }, auth);
     let fallbackOverview = "";
     if (!detail.overview) {

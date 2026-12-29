@@ -1315,6 +1315,12 @@
         }
 
         grid.append(fJudul.wrap, fGenre.wrap, fTahun.wrap, fNegara.wrap, fSeri.wrap, fUrutan.wrap, fPoster.wrap, fVideo.wrap, fStatus.wrap, fDesk.wrap);
+        var bulkPicker = el("div", "admin-poster-picker admin-field--full");
+        bulkPicker.hidden = true;
+        var bulkPickerLabel = el("span", "admin-hint", "Pilih poster TMDB (Original):");
+        var bulkPickerList = el("div", "admin-poster-picker__list");
+        bulkPicker.append(bulkPickerLabel, bulkPickerList);
+        grid.appendChild(bulkPicker);
         card.append(head, grid);
         bulkList.appendChild(card);
         reindexBulkRows();
@@ -1455,14 +1461,48 @@
 
     function applyTmdbItemToBulkRow(card, item) {
         if (!item) return;
-        if (item.judul) card.querySelector("[data-field='judul']").value = item.judul;
-        if (item.genre) card.querySelector("[data-field='genre']").value = item.genre;
-        if (item.tahun) card.querySelector("[data-field='tahun']").value = String(item.tahun);
-        if (item.negara) card.querySelector("[data-field='negara']").value = item.negara;
-        if (item.poster) card.querySelector("[data-field='poster']").value = item.poster;
-        if (item.deskripsi) card.querySelector("[data-field='deskripsi']").value = item.deskripsi;
-        var seriEl = card.querySelector("[data-field='seri']");
-        if (item.seri && seriEl && !seriEl.value.trim()) seriEl.value = item.seri;
+        function setIfEmpty(field, val) {
+            if (!val) return;
+            var elField = card.querySelector("[data-field='" + field + "']");
+            if (elField && !elField.value.trim()) elField.value = String(val);
+        }
+        setIfEmpty("judul", item.judul);
+        setIfEmpty("genre", item.genre);
+        setIfEmpty("tahun", item.tahun);
+        setIfEmpty("negara", item.negara);
+        setIfEmpty("deskripsi", item.deskripsi);
+        setIfEmpty("seri", item.seri);
+        var posterEl = card.querySelector("[data-field='poster']");
+        if (posterEl && item.poster) posterEl.value = item.poster;
+
+        var picker = card.querySelector(".admin-poster-picker");
+        var pickerList = card.querySelector(".admin-poster-picker__list");
+        if (picker && pickerList) {
+            pickerList.textContent = "";
+            var posters = item.posters || [];
+            if (posters.length >= 2) {
+                posters.forEach(function (p) {
+                    var btn = el("button", "admin-poster-choice" + (p.url === item.poster ? " is-selected" : ""));
+                    btn.type = "button";
+                    btn.title = p.lang ? "Bahasa: " + p.lang.toUpperCase() : "Poster";
+                    var img = document.createElement("img");
+                    img.src = p.thumb;
+                    img.alt = "Pilihan poster";
+                    img.loading = "lazy";
+                    btn.appendChild(img);
+                    btn.addEventListener("click", function () {
+                        if (posterEl) posterEl.value = p.url;
+                        Array.prototype.forEach.call(pickerList.children, function (c) {
+                            c.classList.toggle("is-selected", c === btn);
+                        });
+                    });
+                    pickerList.appendChild(btn);
+                });
+                picker.hidden = false;
+            } else {
+                picker.hidden = true;
+            }
+        }
         toast("success", "TMDB diterapkan", item.judul || "Baris diperbarui.");
     }
 
