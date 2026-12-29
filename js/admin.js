@@ -582,6 +582,11 @@
             titleBox.appendChild(el("span", "admin-quick-btn", "Tayang"));
         }
 
+        if (item.seri) {
+            var orderLabel = item.urutan ? " #" + item.urutan : " (tanpa urutan)";
+            titleBox.appendChild(el("span", "admin-quick-btn", item.seri + orderLabel));
+        }
+
         tdTitle.appendChild(titleBox);
         tr.appendChild(tdTitle);
 
@@ -1129,8 +1134,32 @@
         return null;
     }
 
+    function findDuplicateSeriesOrder(values, excludeRow) {
+        if (!values.seri || !values.urutan) return null;
+        var key = values.seri.toLowerCase();
+        var num = Number(values.urutan);
+        for (var i = 0; i < currentItems.length; i++) {
+            var item = currentItems[i];
+            if (excludeRow && Number(item.row) === Number(excludeRow)) continue;
+            if (String(item.seri || "").trim().toLowerCase() === key && Number(item.urutan) === num) {
+                return item;
+            }
+        }
+        return null;
+    }
+
     function validateForm() {
-        var problem = validateFilmValues(readForm());
+        var values = readForm();
+        var problem = validateFilmValues(values);
+        if (!problem) {
+            var conflict = findDuplicateSeriesOrder(values, rowInput.value);
+            if (conflict) {
+                problem = {
+                    key: "urutan",
+                    message: "Urutan " + values.urutan + " sudah dipakai oleh \"" + (conflict.judul || "film lain") + "\" di seri ini."
+                };
+            }
+        }
         if (!problem) return null;
         var fieldMap = { judul: judulInput, video: videoInput, poster: posterInput, tahun: tahunInput, seri: seriInput, urutan: urutanInput };
         return { field: fieldMap[problem.key] || judulInput, message: problem.message };
@@ -1198,7 +1227,11 @@
         var dupBtn = el("button", "btn btn-ghost admin-list__btn", "Duplikat");
         dupBtn.type = "button";
         dupBtn.addEventListener("click", function () {
-            addBulkRow(readBulkRow(card));
+            var copied = readBulkRow(card);
+            if (copied.seri && /^\d+$/.test(copied.urutan)) {
+                copied.urutan = String(Number(copied.urutan) + 1);
+            }
+            addBulkRow(copied);
         });
         var remBtn = el("button", "btn btn-ghost admin-list__btn admin-list__btn--danger", "Hapus");
         remBtn.type = "button";
@@ -1377,6 +1410,49 @@
     window.addEventListener("popstate", function () {
         if (window.location.pathname === ADMIN_PATH && modal.hidden) {
             openAdmin();
+        }
+    });
+
+    // Akses admin di dalam PWA / aplikasi standalone (tanpa address bar):
+    // 1. Ketuk 5x teks hak cipta di footer dalam 2,5 detik
+    var footerCopyright = document.querySelector(".site-footer .footer-inner p");
+    if (footerCopyright) {
+        var tapCount = 0;
+        var tapTimer = null;
+        footerCopyright.addEventListener("click", function () {
+            tapCount++;
+            clearTimeout(tapTimer);
+            if (tapCount >= 5) {
+                tapCount = 0;
+                if (modal.hidden) openAdmin();
+                return;
+            }
+            tapTimer = setTimeout(function () {
+                tapCount = 0;
+            }, 2500);
+        });
+    }
+
+    // 2. Ketik /panel-agil di kolom pencarian utama
+    var mainSearch = byId("searchInput");
+    if (mainSearch) {
+        mainSearch.addEventListener("input", function () {
+            if (mainSearch.value.trim().toLowerCase() === ADMIN_PATH) {
+                mainSearch.value = "";
+                mainSearch.dispatchEvent(new Event("input", { bubbles: true }));
+                mainSearch.blur();
+                if (modal.hidden) openAdmin();
+            }
+        });
+    }
+
+    // 3. Pintasan keyboard Ctrl+Shift+A (atau Cmd+Shift+A) di PWA desktop
+    document.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key && e.key.toLowerCase() === "a") {
+            if (modal.hidden) {
+                e.preventDefault();
+                openAdmin();
+            }
         }
     });
 

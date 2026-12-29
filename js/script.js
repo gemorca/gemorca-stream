@@ -564,7 +564,8 @@ let FILMS = [];
 
         const ytId = youtubeId(video);
         const poster = val(row, "poster");
-        const rawOrder = parseInt(val(row, "urutan"), 10);
+        const orderMatch = val(row, "urutan").match(/\d+/);
+        const rawOrder = orderMatch ? parseInt(orderMatch[0], 10) : 0;
         const film = {
           id: i + 1,
           judul: val(row, "judul"),
@@ -2392,7 +2393,7 @@ let FILMS = [];
     const key = seriesKey(film);
     if (!key) return [];
     const list = FILMS.filter((f) => seriesKey(f) === key && ((!f.segera && f.videoEmbedUrl) || f.id === film.id || f.segera));
-    return list.sort((a, b) => {
+    list.sort((a, b) => {
       if (a.urutan && b.urutan && a.urutan !== b.urutan) return a.urutan - b.urutan;
       if (a.urutan !== b.urutan) return a.urutan ? -1 : 1;
       const ya = parseInt(String(a.tahun || "").trim(), 10) || 9999;
@@ -2400,13 +2401,38 @@ let FILMS = [];
       if (ya !== yb) return ya - yb;
       return a.id - b.id;
     });
+
+    const used = new Set();
+    list.forEach((f) => {
+      if (f.urutan > 0) used.add(f.urutan);
+    });
+    let nextFree = 1;
+    const entries = list.map((f) => {
+      let partNum = f.urutan;
+      if (!(partNum > 0)) {
+        while (used.has(nextFree)) nextFree++;
+        partNum = nextFree;
+        used.add(partNum);
+      }
+      return { film: f, partNum: partNum };
+    });
+
+    entries.sort((a, b) => {
+      if (a.partNum !== b.partNum) return a.partNum - b.partNum;
+      if (a.film.urutan !== b.film.urutan) return a.film.urutan ? -1 : 1;
+      const ya = parseInt(String(a.film.tahun || "").trim(), 10) || 9999;
+      const yb = parseInt(String(b.film.tahun || "").trim(), 10) || 9999;
+      if (ya !== yb) return ya - yb;
+      return a.film.id - b.film.id;
+    });
+    return entries;
   }
 
   function renderSeries(film) {
     if (!modalSeries || !seriesList) return;
-    const films = seriesFilms(film);
+    const entries = seriesFilms(film);
     seriesList.replaceChildren();
-    if (films.length < 2) {
+    if (entries.length < 2) {
       modalSeries.hidden = true;
       if (seriesNextBtn) seriesNextBtn.hidden = true;
       return;
@@ -2415,27 +2441,25 @@ let FILMS = [];
     modalSeries.hidden = false;
     if (seriesTitle) seriesTitle.textContent = "Seri " + String(film.seri).trim();
 
-    const curIdx = films.findIndex((f) => f.id === film.id);
-    const nextPlayable = curIdx >= 0 ? films.slice(curIdx + 1).find((f) => !f.segera && f.videoEmbedUrl) : null;
+    const curIdx = entries.findIndex((e) => e.film.id === film.id);
+    const nextEntry = curIdx >= 0 ? entries.slice(curIdx + 1).find((e) => !e.film.segera && e.film.videoEmbedUrl) : null;
     if (seriesNextBtn) {
-      if (nextPlayable) {
-        const nextNum = nextPlayable.urutan || (films.indexOf(nextPlayable) + 1);
-        seriesNextBtn.textContent = "Lanjut Bagian " + nextNum + ": " + nextPlayable.judul;
+      if (nextEntry) {
+        seriesNextBtn.textContent = "Lanjut Bagian " + nextEntry.partNum + ": " + nextEntry.film.judul;
         seriesNextBtn.hidden = false;
-        seriesNextBtn.onclick = () => openModal(nextPlayable);
+        seriesNextBtn.onclick = () => openModal(nextEntry.film);
       } else {
         seriesNextBtn.hidden = true;
         seriesNextBtn.onclick = null;
       }
     }
 
-    films.forEach((f, idx) => {
+    entries.forEach(({ film: f, partNum }) => {
       const li = document.createElement("li");
       const btn = makeEl("button", "related-item");
       btn.type = "button";
       const isCurrent = f.id === film.id;
       const isSoon = !!(f.segera || !f.videoEmbedUrl);
-      const partNum = f.urutan || (idx + 1);
 
       if (isCurrent) {
         btn.classList.add("is-current");
