@@ -297,7 +297,13 @@ let FILMS = [];
     try {
       const u = new URL(String(raw).trim());
       const host = u.hostname.replace(/^www\./, "");
-      return u.protocol === "https:" && (host === "movieboxonline.net" || host.endsWith(".movieboxonline.net"));
+      return (
+        u.protocol === "https:" &&
+        (host === "movieboxonline.net" ||
+          host.endsWith(".movieboxonline.net") ||
+          host === "moviesstreaming.site" ||
+          host.endsWith(".moviesstreaming.site"))
+      );
     } catch (e) {
       return false;
     }
@@ -1325,6 +1331,8 @@ let FILMS = [];
       "is-mb-format-open"
     );
     playerWrap.style.removeProperty("--mb-scale");
+    const modalBox = modal ? modal.querySelector(".modal-box") : null;
+    if (modalBox) modalBox.classList.remove("has-mb-format-open");
     if (mbFormatBar) mbFormatBar.hidden = true;
     if (mbFormatToggle) mbFormatToggle.setAttribute("aria-expanded", "false");
     playerError.hidden = true;
@@ -1488,13 +1496,8 @@ let FILMS = [];
     if (!playerWrap.classList.contains("is-moviebox")) return;
     const width = playerHost.clientWidth;
     if (width <= 0) return;
-    if (width < MOVIEBOX_COMPACT_MAX) {
-      playerWrap.classList.add("is-mb-compact");
-      playerWrap.style.setProperty("--mb-scale", (width / MOVIEBOX_VIRTUAL_WIDTH).toFixed(6));
-    } else {
-      playerWrap.classList.remove("is-mb-compact");
-      playerWrap.style.removeProperty("--mb-scale");
-    }
+    playerWrap.style.setProperty("--mb-scale", (width / MOVIEBOX_VIRTUAL_WIDTH).toFixed(6));
+    playerWrap.classList.toggle("is-mb-compact", width < MOVIEBOX_COMPACT_MAX);
   }
 
   if ("ResizeObserver" in window) {
@@ -2023,6 +2026,8 @@ let FILMS = [];
     mbFormatToggle.addEventListener("click", () => {
       const isOpen = playerWrap.classList.toggle("is-mb-format-open");
       mbFormatToggle.setAttribute("aria-expanded", String(isOpen));
+      const modalBox = modal ? modal.querySelector(".modal-box") : null;
+      if (modalBox) modalBox.classList.toggle("has-mb-format-open", isOpen);
     });
   }
 
