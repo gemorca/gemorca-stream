@@ -3363,9 +3363,14 @@ textarea {
   }
 }
 
-/* Izinkan scroll modal di layar pendek saat panel Ganti Format dibuka agar tombol toggle tidak terdorong keluar */
+/* Izinkan scroll modal di Desktop saat panel Ganti Format dibuka agar video tetap utuh & deskripsi tidak menciut */
 .modal-box.has-mb-format-open {
   overflow-y: auto;
+}
+
+.modal-box.has-mb-format-open .modal-info {
+  flex-shrink: 0;
+  overflow-y: visible;
 }
 
 /* Skala acuan virtual 486px dipertahankan untuk Mobile & Desktop agar layout sumber selalu 1 kolom (ada baris Format/Switch) & koordinat presisi */
@@ -3407,28 +3412,10 @@ textarea {
   height: calc(113px * var(--mb-scale, 0.925926));
 }
 
-/* Mobile (compact < 600px) saat Ganti Format dibuka: perluas tinggi player ke bawah tanpa menggeser video */
-.player-wrap.is-moviebox.is-mb-compact.is-mb-format-open .player {
-  /* 656px (tinggi iframe) - 88px (crop atas) = 568px agar popup Video format (DASH/MP4) tampil utuh tanpa terpotong */
+/* Saat Ganti Format dibuka (Mobile & Desktop): perluas tinggi player ke bawah tanpa menggeser/memotong video di atas */
+.player-wrap.is-moviebox.is-mb-format-open .player {
+  /* 656px (tinggi iframe) - 88px (crop atas) = 568px agar video tetap utuh + baris Format & popup Video format (DASH/MP4) tampil penuh */
   height: calc(568px * var(--mb-scale, 0.925926));
-}
-
-/* Desktop (>= 600px) saat Ganti Format dibuka: geser crop sementara ke atas agar muat di layar laptop tanpa mendorong tombol toggle hilang */
-.player-wrap.is-moviebox:not(.is-mb-compact).is-mb-format-open .player {
-  /* 656px (tinggi iframe) - 285px (geser atas) = 371px: menampilkan kontrol video + overlay + baris Format & popup Video format */
-  height: calc(371px * var(--mb-scale, 1));
-}
-
-.player-wrap.is-moviebox:not(.is-mb-compact).is-mb-format-open .player-host iframe {
-  /* Geser crop sementara (-285px) tanpa mengubah src iframe (film tidak reload), menyisakan bar kontrol video di bagian atas */
-  top: calc(-285px * var(--mb-scale, 1));
-}
-
-.player-wrap.is-moviebox:not(.is-mb-compact).is-mb-format-open .mb-middle-overlay {
-  /* Mengikuti geseran -285px: 329px (bawah kontrol) - 285px = 44px */
-  top: calc(44px * var(--mb-scale, 1));
-  /* Tinggi area Refresh-Next + judul film yang tetap ditutup */
-  height: calc(113px * var(--mb-scale, 1));
 }
 
 /* Bar tombol toggle "Ganti Format (DASH/MP4)" menyatu dengan background website */

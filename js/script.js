@@ -1537,11 +1537,11 @@ let FILMS = [];
     player.graceTimer = setTimeout(hideLoader, IFRAME_LOAD_TIMEOUT_MS);
 
     const iframe = document.createElement("iframe");
-    iframe.src = src;
     iframe.title = "Pemutar video: " + film.judul;
-    iframe.allow =
-      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
     iframe.allowFullscreen = true;
+    iframe.setAttribute("allowfullscreen", "");
+    iframe.allow =
+      "accelerometer *; autoplay *; clipboard-write *; encrypted-media *; gyroscope *; picture-in-picture *; fullscreen *";
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
     iframe.addEventListener("load", hideLoader, { once: true });
     if (!isDrive) {
@@ -1553,6 +1553,7 @@ let FILMS = [];
       }
       iframe.sandbox = "allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock";
     }
+    iframe.src = src;
 
     playerHost.appendChild(iframe);
     if (isDrive) {
@@ -2027,7 +2028,19 @@ let FILMS = [];
       const isOpen = playerWrap.classList.toggle("is-mb-format-open");
       mbFormatToggle.setAttribute("aria-expanded", String(isOpen));
       const modalBox = modal ? modal.querySelector(".modal-box") : null;
-      if (modalBox) modalBox.classList.toggle("has-mb-format-open", isOpen);
+      const isDesktop = !playerWrap.classList.contains("is-mb-compact");
+      if (modalBox) {
+        modalBox.classList.toggle("has-mb-format-open", isOpen && isDesktop);
+        if (isDesktop) {
+          requestAnimationFrame(() => {
+            if (isOpen && mbFormatBar) {
+              mbFormatBar.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            } else {
+              modalBox.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          });
+        }
+      }
     });
   }
 
