@@ -1,8 +1,8 @@
-const CACHE_NAME = "gemorca-film-v43";
+const CACHE_NAME = "gemorca-film-v44";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./css/style.css?v=41",
+  "./css/style.css?v=42",
   "./js/config.js?v=1",
   "./js/script.js?v=36",
   "./manifest.json",

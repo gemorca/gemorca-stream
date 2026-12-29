@@ -1,6 +1,7 @@
 :root {
   --bg: #0f1013;
   --surface: #171a20;
+  --modal-surface: #101114;
   --surface-2: #20242c;
   --line: #2a2f39;
   --text: #f3f4f6;
@@ -1509,7 +1510,7 @@ textarea {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
-  background: var(--surface);
+  background: var(--modal-surface);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
   animation: modal-in 0.25s var(--ease-out);
 }
@@ -3400,7 +3401,8 @@ textarea {
   right: 0;
   z-index: 4;
   pointer-events: auto;
-  background: var(--surface);
+  /* Sama persis dengan warna background sumber Moviebox (#101114) & modal nonton */
+  background: var(--modal-surface);
   cursor: default;
 }
 
@@ -3418,14 +3420,14 @@ textarea {
   height: calc(568px * var(--mb-scale, 0.925926));
 }
 
-/* Bar tombol toggle "Ganti Format (DASH/MP4)" menyatu dengan background website */
+/* Bar tombol toggle "Ganti Format (DASH/MP4)" menyatu dengan background modal nonton (#101114) */
 .mb-format-bar {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   flex-shrink: 0;
   padding: 0.45rem 1.25rem 0.25rem;
-  background: var(--surface);
+  background: var(--modal-surface);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
