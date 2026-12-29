@@ -39,9 +39,18 @@
     var bulkAddRowBtn = byId("adminBulkAddRow");
     var bulkCancelBtn = byId("adminBulkCancel");
     var bulkSubmitBtn = byId("adminBulkSubmit");
+    var bulkImportToggle = byId("adminBulkImportToggle");
+    var bulkCopyPromptBtn = byId("adminBulkCopyPrompt");
+    var bulkImportBox = byId("adminBulkImportBox");
+    var bulkImportText = byId("adminBulkImportText");
+    var bulkImportClose = byId("adminBulkImportClose");
+    var bulkImportApply = byId("adminBulkImportApply");
 
     var form = byId("adminForm");
     var formTitle = byId("adminFormTitle");
+    var tmdbQueryInput = byId("adminTmdbQuery");
+    var tmdbBtn = byId("adminTmdbBtn");
+    var tmdbResults = byId("adminTmdbResults");
     var rowInput = byId("adminRow");
     var submitBtn = byId("adminSubmit");
     var cancelBtn = byId("adminCancel");
@@ -1064,6 +1073,11 @@
         posterImg.removeAttribute("src");
         genreEntry.value = "";
         closeGenreSuggestions();
+        if (tmdbQueryInput) tmdbQueryInput.value = "";
+        if (tmdbResults) {
+            tmdbResults.textContent = "";
+            tmdbResults.hidden = true;
+        }
         refreshSeriDatalist();
         editingOriginal = null;
 
@@ -1224,6 +1238,11 @@
         head.appendChild(el("span", "admin-bulk-row__num", "Film"));
 
         var acts = el("div", "admin-bulk-row__actions");
+        var tmdbRowBtn = el("button", "btn btn-ghost admin-list__btn", "TMDB");
+        tmdbRowBtn.type = "button";
+        tmdbRowBtn.addEventListener("click", function () {
+            lookupTmdbForBulkRow(card, tmdbRowBtn);
+        });
         var dupBtn = el("button", "btn btn-ghost admin-list__btn", "Duplikat");
         dupBtn.type = "button";
         dupBtn.addEventListener("click", function () {
@@ -1241,7 +1260,7 @@
             card.remove();
             reindexBulkRows();
         });
-        acts.append(dupBtn, remBtn);
+        acts.append(tmdbRowBtn, dupBtn, remBtn);
         head.appendChild(acts);
 
         var grid = el("div", "admin-bulk-row__grid");
@@ -1298,11 +1317,291 @@
     function openBulk() {
         refreshSeriDatalist();
         bulkList.textContent = "";
+        if (bulkImportBox) bulkImportBox.hidden = true;
+        if (bulkImportText) bulkImportText.value = "";
         addBulkRow(null);
         addBulkRow(null);
         showView("bulk");
         var first = bulkList.querySelector("[data-field='judul']");
         if (first) first.focus();
+    }
+
+    function tmdbRequest(payload) {
+        return fetch("/api/tmdb", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(Object.assign({ pin: currentPin }, payload || {}))
+        })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (!data || !data.ok) throw new Error((data && data.error) || "Gagal mengambil data TMDB.");
+                return data;
+            });
+    }
+
+    function applyTmdbItemToForm(item) {
+        if (!item) return;
+        if (item.judul) judulInput.value = item.judul;
+        if (item.genre) setGenreTags(splitGenreText(item.genre));
+        if (item.tahun) tahunInput.value = String(item.tahun);
+        if (negaraInput && item.negara) negaraInput.value = item.negara;
+        if (item.poster) {
+            posterInput.value = item.poster;
+            updatePosterPreview();
+        }
+        if (item.deskripsi) deskripsiInput.value = item.deskripsi;
+        if (item.seri && !seriInput.value.trim()) seriInput.value = item.seri;
+        if (tmdbResults) {
+            tmdbResults.textContent = "";
+            tmdbResults.hidden = true;
+        }
+        toast("success", "Data TMDB diterapkan", item.judul || "Berhasil diisi.");
+    }
+
+    function renderTmdbResults(results) {
+        if (!tmdbResults) return;
+        tmdbResults.textContent = "";
+        if (!results || !results.length) {
+            tmdbResults.hidden = true;
+            toast("info", "Tidak ditemukan", "Coba kata kunci atau tempel link TMDB langsung.");
+            return;
+        }
+        results.forEach(function (r) {
+            var li = document.createElement("li");
+            var btn = el("button", "admin-tmdb-item");
+            btn.type = "button";
+            if (r.poster) {
+                var img = document.createElement("img");
+                img.src = r.poster;
+                img.alt = "";
+                img.loading = "lazy";
+                btn.appendChild(img);
+            }
+            var meta = el("span", "admin-tmdb-item__meta");
+            meta.appendChild(el("span", "admin-tmdb-item__title", r.judul || "(tanpa judul)"));
+            var sub = (r.type === "tv" ? "Serial" : "Film") + (r.tahun ? " • " + r.tahun : "");
+            meta.appendChild(el("span", "admin-tmdb-item__sub", sub));
+            btn.appendChild(meta);
+            btn.addEventListener("click", function () {
+                btn.disabled = true;
+                tmdbRequest({ id: r.id, type: r.type })
+                    .then(function (data) { applyTmdbItemToForm(data.item); })
+                    .catch(function (err) { toast("error", "Gagal TMDB", err.message); })
+                    .finally(function () { btn.disabled = false; });
+            });
+            li.appendChild(btn);
+            tmdbResults.appendChild(li);
+        });
+        tmdbResults.hidden = false;
+    }
+
+    function runSingleTmdbSearch() {
+        if (!tmdbQueryInput || !tmdbBtn) return;
+        var q = tmdbQueryInput.value.trim();
+        if (!q) {
+            tmdbQueryInput.focus();
+            return;
+        }
+        tmdbBtn.disabled = true;
+        tmdbBtn.textContent = "Mencari...";
+        tmdbRequest({ query: q })
+            .then(function (data) {
+                if (data.item) applyTmdbItemToForm(data.item);
+                else renderTmdbResults(data.results || []);
+            })
+            .catch(function (err) {
+                toast("error", "Gagal TMDB", err.message);
+            })
+            .finally(function () {
+                tmdbBtn.disabled = false;
+                tmdbBtn.textContent = "Ambil TMDB";
+            });
+    }
+
+    function applyTmdbItemToBulkRow(card, item) {
+        if (!item) return;
+        if (item.judul) card.querySelector("[data-field='judul']").value = item.judul;
+        if (item.genre) card.querySelector("[data-field='genre']").value = item.genre;
+        if (item.tahun) card.querySelector("[data-field='tahun']").value = String(item.tahun);
+        if (item.negara) card.querySelector("[data-field='negara']").value = item.negara;
+        if (item.poster) card.querySelector("[data-field='poster']").value = item.poster;
+        if (item.deskripsi) card.querySelector("[data-field='deskripsi']").value = item.deskripsi;
+        var seriEl = card.querySelector("[data-field='seri']");
+        if (item.seri && seriEl && !seriEl.value.trim()) seriEl.value = item.seri;
+        toast("success", "TMDB diterapkan", item.judul || "Baris diperbarui.");
+    }
+
+    function lookupTmdbForBulkRow(card, btn) {
+        var titleEl = card.querySelector("[data-field='judul']");
+        var initialQ = titleEl ? titleEl.value.trim() : "";
+        var askQuery = initialQ
+            ? Promise.resolve(initialQ)
+            : (window.Swal
+                ? Dialog.fire({
+                    title: "Cari di TMDB",
+                    input: "text",
+                    inputPlaceholder: "Judul film atau link TMDB...",
+                    showCancelButton: true,
+                    confirmButtonText: "Cari",
+                    cancelButtonText: "Batal"
+                }).then(function (r) { return r.isConfirmed ? String(r.value || "").trim() : ""; })
+                : Promise.resolve(window.prompt("Masukkan judul film atau link TMDB:") || ""));
+
+        askQuery.then(function (q) {
+            q = String(q || "").trim();
+            if (!q) return;
+            btn.disabled = true;
+            btn.textContent = "...";
+            tmdbRequest({ query: q })
+                .then(function (data) {
+                    if (data.item) {
+                        applyTmdbItemToBulkRow(card, data.item);
+                        return;
+                    }
+                    var list = data.results || [];
+                    if (!list.length) {
+                        toast("info", "TMDB kosong", "Judul tidak ditemukan.");
+                        return;
+                    }
+                    if (list.length === 1 || !window.Swal) {
+                        return tmdbRequest({ id: list[0].id, type: list[0].type }).then(function (d) {
+                            applyTmdbItemToBulkRow(card, d.item);
+                        });
+                    }
+                    var opts = {};
+                    list.forEach(function (r, idx) {
+                        opts[String(idx)] = (r.judul || "?") + (r.tahun ? " (" + r.tahun + ")" : "") + (r.type === "tv" ? " [Serial]" : "");
+                    });
+                    return Dialog.fire({
+                        title: "Pilih hasil TMDB",
+                        input: "select",
+                        inputOptions: opts,
+                        showCancelButton: true,
+                        confirmButtonText: "Pakai",
+                        cancelButtonText: "Batal"
+                    }).then(function (pick) {
+                        if (!pick.isConfirmed) return;
+                        var chosen = list[Number(pick.value)];
+                        if (!chosen) return;
+                        return tmdbRequest({ id: chosen.id, type: chosen.type }).then(function (d) {
+                            applyTmdbItemToBulkRow(card, d.item);
+                        });
+                    });
+                })
+                .catch(function (err) {
+                    toast("error", "Gagal TMDB", err.message);
+                })
+                .finally(function () {
+                    btn.disabled = false;
+                    btn.textContent = "TMDB";
+                });
+        });
+    }
+
+    function parseDelimitedRows(text, delimiter) {
+        var rows = [];
+        var row = [];
+        var field = "";
+        var inQuotes = false;
+        for (var i = 0; i < text.length; i++) {
+            var ch = text[i];
+            if (inQuotes) {
+                if (ch === '"') {
+                    if (text[i + 1] === '"') {
+                        field += '"';
+                        i++;
+                    } else {
+                        inQuotes = false;
+                    }
+                } else {
+                    field += ch;
+                }
+            } else if (ch === '"') {
+                inQuotes = true;
+            } else if (ch === delimiter) {
+                row.push(field.trim());
+                field = "";
+            } else if (ch === "\n" || ch === "\r") {
+                if (ch === "\r" && text[i + 1] === "\n") i++;
+                row.push(field.trim());
+                if (row.some(function (c) { return c !== ""; })) rows.push(row);
+                row = [];
+                field = "";
+            } else {
+                field += ch;
+            }
+        }
+        if (field !== "" || row.length) {
+            row.push(field.trim());
+            if (row.some(function (c) { return c !== ""; })) rows.push(row);
+        }
+        return rows;
+    }
+
+    function mapImportedObject(obj) {
+        var lower = {};
+        Object.keys(obj || {}).forEach(function (k) {
+            lower[String(k).trim().toLowerCase()] = obj[k];
+        });
+        function pick(keys) {
+            for (var i = 0; i < keys.length; i++) {
+                if (lower[keys[i]] !== undefined && lower[keys[i]] !== null && String(lower[keys[i]]).trim() !== "") {
+                    return String(lower[keys[i]]).trim();
+                }
+            }
+            return "";
+        }
+        var rawGenre = lower.genre;
+        if (Array.isArray(rawGenre)) rawGenre = rawGenre.join(", ");
+        return {
+            judul: pick(["judul", "title"]),
+            genre: rawGenre ? String(rawGenre).trim() : "",
+            tahun: pick(["tahun", "year"]),
+            negara: pick(["negara", "country"]),
+            seri: pick(["seri", "series", "koleksi"]),
+            urutan: pick(["urutan", "part", "bagian", "order"]),
+            poster: pick(["poster", "posterurl"]),
+            video: pick(["video", "url", "link", "videourl"]),
+            deskripsi: pick(["deskripsi", "sinopsis", "overview"]),
+            status: pick(["status"]).toLowerCase() === "segera" ? "segera" : ""
+        };
+    }
+
+    function parseBulkImportText(raw) {
+        var cleaned = String(raw || "").trim()
+            .replace(/^```(?:json|csv|tsv)?\s*/i, "")
+            .replace(/\s*```$/i, "")
+            .trim();
+        if (!cleaned) return [];
+
+        if (cleaned[0] === "[" || cleaned[0] === "{") {
+            var parsed = JSON.parse(cleaned);
+            var arr = Array.isArray(parsed) ? parsed : [parsed];
+            return arr.map(mapImportedObject).filter(function (item) {
+                return !isBulkRowEmpty(item);
+            });
+        }
+
+        var delimiter = cleaned.indexOf("\t") !== -1 ? "\t" : ",";
+        var rows = parseDelimitedRows(cleaned, delimiter);
+        if (!rows.length) return [];
+
+        var firstLower = rows[0].map(function (c) { return c.toLowerCase(); });
+        var hasHeader = firstLower.some(function (c) {
+            return c === "judul" || c === "title" || c === "genre" || c === "tahun";
+        });
+
+        var header = hasHeader ? firstLower : ["judul", "genre", "tahun", "negara", "seri", "urutan", "poster", "video", "deskripsi", "status"];
+        var dataRows = hasHeader ? rows.slice(1) : rows;
+        return dataRows.map(function (r) {
+            var obj = {};
+            header.forEach(function (h, idx) {
+                obj[h] = r[idx] || "";
+            });
+            return mapImportedObject(obj);
+        }).filter(function (item) {
+            return !isBulkRowEmpty(item);
+        });
     }
 
     function leaveBulk() {
@@ -1532,6 +1831,68 @@
     bulkAddRowBtn.addEventListener("click", function () {
         addBulkRow(null);
     });
+    if (tmdbBtn) tmdbBtn.addEventListener("click", runSingleTmdbSearch);
+    if (tmdbQueryInput) {
+        tmdbQueryInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                runSingleTmdbSearch();
+            }
+        });
+    }
+    if (bulkImportToggle && bulkImportBox) {
+        bulkImportToggle.addEventListener("click", function () {
+            bulkImportBox.hidden = !bulkImportBox.hidden;
+            if (!bulkImportBox.hidden && bulkImportText) bulkImportText.focus();
+        });
+    }
+    if (bulkImportClose && bulkImportBox) {
+        bulkImportClose.addEventListener("click", function () {
+            bulkImportBox.hidden = true;
+        });
+    }
+    if (bulkCopyPromptBtn) {
+        bulkCopyPromptBtn.addEventListener("click", function () {
+            var promptText =
+                'Buatkan daftar film dalam format JSON array murni (tanpa penjelasan) dengan key: ' +
+                '"judul", "genre" (pisahkan koma, bahasa Indonesia), "tahun" (4 digit), ' +
+                '"negara" ("Indonesia" atau "Luar Negeri"), "seri" (opsional), "urutan" (angka opsional), ' +
+                '"deskripsi" (sinopsis singkat bahasa Indonesia). Daftar film:\n';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(promptText).then(function () {
+                    toast("success", "Prompt disalin", "Tempel ke Claude lalu tambahkan daftar judul filmnya.");
+                }).catch(function () {
+                    window.prompt("Salin prompt ini:", promptText);
+                });
+            } else {
+                window.prompt("Salin prompt ini:", promptText);
+            }
+        });
+    }
+    if (bulkImportApply && bulkImportText) {
+        bulkImportApply.addEventListener("click", function () {
+            var items = [];
+            try {
+                items = parseBulkImportText(bulkImportText.value);
+            } catch (err) {
+                Dialog.fire({ icon: "error", title: "Format tidak valid", text: "Pastikan JSON atau CSV/TSV dari Claude valid." });
+                return;
+            }
+            if (!items.length) {
+                Dialog.fire({ icon: "warning", title: "Data kosong", text: "Tempel minimal 1 data film." });
+                return;
+            }
+            if (!isBulkDirty()) {
+                bulkList.textContent = "";
+            }
+            items.forEach(function (item) {
+                addBulkRow(item);
+            });
+            bulkImportText.value = "";
+            if (bulkImportBox) bulkImportBox.hidden = true;
+            toast("success", items.length + " film diimpor", "Tinggal isi URL Video lalu Simpan Semua.");
+        });
+    }
     bulkCancelBtn.addEventListener("click", leaveBulk);
     bulkForm.addEventListener("submit", function (e) {
         e.preventDefault();
