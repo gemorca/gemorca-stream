@@ -124,6 +124,8 @@
         "romance": ["Romantis"],
         "percintaan": ["Romantis"],
         "fiksi ilmiah": ["Fiksi Ilmiah"],
+        "sains fiksi": ["Fiksi Ilmiah"],
+        "sains fiksi (sci-fi)": ["Fiksi Ilmiah"],
         "science fiction": ["Fiksi Ilmiah"],
         "sci-fi": ["Fiksi Ilmiah"],
         "cerita fiksi": ["Fiksi Ilmiah"],
