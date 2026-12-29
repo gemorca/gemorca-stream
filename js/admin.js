@@ -71,6 +71,8 @@
     var statusHint = byId("adminStatusHint");
     var posterPreview = byId("adminPosterPreview");
     var posterImg = byId("adminPosterImg");
+    var posterPicker = byId("adminPosterPicker");
+    var posterPickerList = byId("adminPosterPickerList");
 
     var currentPin = "";
     var currentItems = [];
@@ -1078,6 +1080,10 @@
             tmdbResults.textContent = "";
             tmdbResults.hidden = true;
         }
+        if (posterPicker && posterPickerList) {
+            posterPickerList.textContent = "";
+            posterPicker.hidden = true;
+        }
         refreshSeriDatalist();
         editingOriginal = null;
 
@@ -1339,6 +1345,34 @@
             });
     }
 
+    function renderPosterPicker(posters, selectedUrl) {
+        if (!posterPicker || !posterPickerList) return;
+        posterPickerList.textContent = "";
+        if (!posters || posters.length < 2) {
+            posterPicker.hidden = true;
+            return;
+        }
+        posters.forEach(function (p) {
+            var btn = el("button", "admin-poster-choice" + (p.url === selectedUrl ? " is-selected" : ""));
+            btn.type = "button";
+            btn.title = p.lang ? "Bahasa: " + p.lang.toUpperCase() : "Poster";
+            var img = document.createElement("img");
+            img.src = p.thumb;
+            img.alt = "Pilihan poster";
+            img.loading = "lazy";
+            btn.appendChild(img);
+            btn.addEventListener("click", function () {
+                posterInput.value = p.url;
+                updatePosterPreview();
+                Array.prototype.forEach.call(posterPickerList.children, function (c) {
+                    c.classList.toggle("is-selected", c === btn);
+                });
+            });
+            posterPickerList.appendChild(btn);
+        });
+        posterPicker.hidden = false;
+    }
+
     function applyTmdbItemToForm(item) {
         if (!item) return;
         if (item.judul) judulInput.value = item.judul;
@@ -1349,6 +1383,7 @@
             posterInput.value = item.poster;
             updatePosterPreview();
         }
+        renderPosterPicker(item.posters || [], item.poster || "");
         if (item.deskripsi) deskripsiInput.value = item.deskripsi;
         if (item.seri && !seriInput.value.trim()) seriInput.value = item.seri;
         if (tmdbResults) {

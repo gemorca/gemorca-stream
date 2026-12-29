@@ -1,5 +1,6 @@
 const TMDB_BASE = "https://api.themoviedb.org/3";
-const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
+const TMDB_THUMB_BASE = "https://image.tmdb.org/t/p/w342";
+const TMDB_ORIG_BASE = "https://image.tmdb.org/t/p/original";
 
 function parseTmdbUrlOrId(raw) {
     const s = String(raw || "").trim();
@@ -44,8 +45,29 @@ function mapDetailToFilm(detail, type, fallbackOverview) {
     const origin = Array.isArray(detail.origin_country) ? detail.origin_country : [];
     const prod = Array.isArray(detail.production_countries) ? detail.production_countries.map((c) => c.iso_3166_1) : [];
     const isIndo = origin.includes("ID") || prod.includes("ID");
-    const poster = detail.poster_path ? TMDB_IMAGE_BASE + detail.poster_path : "";
+    const poster = detail.poster_path ? TMDB_ORIG_BASE + detail.poster_path : "";
     const deskripsi = String(detail.overview || fallbackOverview || "").trim();
+    const rawPosters = detail.images && Array.isArray(detail.images.posters) ? detail.images.posters : [];
+    const seenPaths = new Set();
+    const posters = [];
+    if (detail.poster_path) {
+        seenPaths.add(detail.poster_path);
+        posters.push({
+            thumb: TMDB_THUMB_BASE + detail.poster_path,
+            url: TMDB_ORIG_BASE + detail.poster_path,
+            lang: detail.original_language || ""
+        });
+    }
+    for (const p of rawPosters) {
+        if (!p || !p.file_path || seenPaths.has(p.file_path)) continue;
+        seenPaths.add(p.file_path);
+        posters.push({
+            thumb: TMDB_THUMB_BASE + p.file_path,
+            url: TMDB_ORIG_BASE + p.file_path,
+            lang: p.iso_639_1 || ""
+        });
+        if (posters.length >= 12) break;
+    }
 
     return {
         id: detail.id,
@@ -55,13 +77,18 @@ function mapDetailToFilm(detail, type, fallbackOverview) {
         tahun,
         negara: isIndo ? "Indonesia" : "Luar Negeri",
         poster,
+        posters,
         deskripsi,
         seri: type === "tv" ? judul : ""
     };
 }
 
 async function fetchDetailWithFallback(type, id, auth) {
-    const detail = await tmdbFetch("/" + type + "/" + id, { language: "id-ID" }, auth);
+    const detail = await tmdbFetch("/" + type + "/" + id, {
+        language: "id-ID",
+        append_to_response: "images",
+        include_image_language: "id,en,null"
+    }, auth);
     let fallbackOverview = "";
     if (!detail.overview) {
         try {
@@ -128,7 +155,7 @@ export default async function handler(req, res) {
                     type,
                     judul,
                     tahun: dateStr && /^\d{4}/.test(dateStr) ? dateStr.slice(0, 4) : "",
-                    poster: r.poster_path ? TMDB_IMAGE_BASE + r.poster_path : "",
+                    poster: r.poster_path ? TMDB_THUMB_BASE + r.poster_path : "",
                     deskripsi: String(r.overview || "").trim()
                 };
             });

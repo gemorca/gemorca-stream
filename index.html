@@ -21,7 +21,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=44">
+  <link rel="stylesheet" href="css/style.css?v=45">
 </head>
 
 <body>
@@ -498,6 +498,10 @@
             <img id="adminPosterImg" alt="Pratinjau poster" referrerpolicy="no-referrer">
             <span>Pratinjau poster</span>
           </div>
+          <div class="admin-poster-picker admin-field--full" id="adminPosterPicker" hidden>
+            <span class="admin-hint">Pilih poster TMDB (Original):</span>
+            <div class="admin-poster-picker__list" id="adminPosterPickerList"></div>
+          </div>
           <div class="admin-field admin-field--full">
             <label for="adminVideo">URL Video</label>
             <input type="url" id="adminVideo" inputmode="url">
@@ -560,7 +564,7 @@
 </div>
 
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
-  <script src="js/admin.js?v=25"></script>
+  <script src="js/admin.js?v=26"></script>
 </body>
 
 </html>

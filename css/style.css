@@ -2605,6 +2605,40 @@ textarea {
   margin-top: 0.55rem;
 }
 
+.admin-poster-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.admin-poster-picker__list {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+}
+
+.admin-poster-choice {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: var(--surface-2);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.admin-poster-choice.is-selected {
+  border-color: var(--accent);
+}
+
+.admin-poster-choice img {
+  display: block;
+  width: 3.4rem;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
 @media (max-width: 639px) {
   .admin-bulk-row__grid {
     grid-template-columns: 1fr;
