@@ -3371,8 +3371,8 @@ textarea {
 /* Mobile (compact): perluas tinggi player saat tombol Ganti Format dibuka */
 .player-wrap.is-moviebox.is-mb-compact.is-mb-format-open .player {
   aspect-ratio: auto;
-  /* Total tinggi virtual (video + kontrol + overlay + baris Format/Switch). Naikkan/turunkan 376px jika baris Format terpotong */
-  height: calc(376px * var(--mb-scale, 0.925926));
+  /* Total tinggi virtual agar baris Format/Switch + popup Video format (DASH/MP4) di bawah iframe tidak terpotong */
+  height: calc(514px * var(--mb-scale, 0.925926));
 }
 
 .player-wrap.is-moviebox.is-mb-compact .player-host iframe {
@@ -3400,10 +3400,10 @@ textarea {
 
 /* Posisi overlay pada Mobile (compact): mulai tepat di bawah kontrol video */
 .player-wrap.is-moviebox.is-mb-compact .mb-middle-overlay {
-  /* Jarak dari atas player ke bawah baris kontrol video. Geser jika kontrol video tertutup atau celah muncul */
-  top: calc(196px * var(--mb-scale, 0.925926));
-  /* Tinggi blok penutup Refresh-Next s.d. judul film. Naikkan/turunkan agar pas di atas baris Format */
-  height: calc(104px * var(--mb-scale, 0.925926));
+  /* Jarak dari atas player ke bawah baris kontrol video. Harus di bawah tombol fullscreen agar tetap bisa diklik */
+  top: calc(214px * var(--mb-scale, 0.925926));
+  /* Tinggi blok penutup Refresh-Next s.d. judul film (berakhir di ~300px, tepat di atas baris Format & popup Video format) */
+  height: calc(86px * var(--mb-scale, 0.925926));
 }
 
 .player-wrap.is-moviebox:not(.is-mb-compact) .player {
@@ -3414,8 +3414,8 @@ textarea {
 .player-wrap.is-moviebox:not(.is-mb-compact).is-mb-format-open .player {
   aspect-ratio: auto;
   height: 0;
-  /* 55.9375% = rasio 16/8.95; +116px membuka area baris Format/Switch di bawah */
-  padding-top: calc(55.9375% + 116px);
+  /* 55.9375% = rasio 16/8.95; +240px membuka area baris Format/Switch & pilihan format di bawah */
+  padding-top: calc(55.9375% + 240px);
 }
 
 .player-wrap.is-moviebox:not(.is-mb-compact) .player-host iframe {
@@ -3430,14 +3430,14 @@ textarea {
 /* Posisi overlay pada Desktop (tertutup): menutupi teks copyright / tombol Report di bawah kontrol */
 .player-wrap.is-moviebox:not(.is-mb-compact) .mb-middle-overlay {
   bottom: 0;
-  /* Tinggi bar copyright/Report di bawah kontrol Desktop */
-  height: 38px;
+  /* Tinggi bar copyright/Report di bawah kontrol Desktop (dibuat pas agar tidak menutup tombol fullscreen) */
+  height: 32px;
 }
 
 /* Posisi overlay pada Desktop (terbuka): jangkar dari bawah agar tetap tepat di bawah kontrol video */
 .player-wrap.is-moviebox:not(.is-mb-compact).is-mb-format-open .mb-middle-overlay {
-  /* Jarak dari bawah player ke atas baris Format/Switch. Sesuaikan jika Format terpotong/tertutup */
-  bottom: 92px;
+  /* Jarak dari bawah player ke atas area Format/Switch. Sesuaikan jika Format terpotong/tertutup */
+  bottom: 216px;
   /* Tinggi area yang ditutup (bar copyright + Refresh-Next + judul iframe) */
   height: 62px;
 }
