@@ -57,9 +57,7 @@
     var videoInput = byId("adminVideo");
     var judulInput = byId("adminJudul");
     var genreInput = byId("adminGenre");
-    var genreEntry = byId("adminGenreEntry");
-    var genreTagsBox = byId("adminGenreTags");
-    var genreSuggest = byId("adminGenreSuggest");
+    var genreListBox = byId("adminGenreList");
     var tahunInput = byId("adminTahun");
     var negaraInput = byId("adminNegara");
     var seriInput = byId("adminSeri");
@@ -84,8 +82,81 @@
     var saving = false;
     var lastFocus = null;
     var previewTimer = null;
-    var genreTags = [];
-    var genreSuggestIndex = -1;
+
+    var GENRE_OPTIONS = [
+        "Aksi",
+        "Petualangan",
+        "Animasi",
+        "Komedi",
+        "Drama",
+        "Horor",
+        "Romantis",
+        "Fiksi Ilmiah",
+        "Fantasi",
+        "Thriller",
+        "Misteri",
+        "Kriminal / Kejahatan",
+        "Sejarah",
+        "Biografi",
+        "Perang",
+        "Musikal",
+        "Western",
+        "Keluarga",
+        "Dokumenter"
+    ];
+
+    var GENRE_ALIAS_MAP = {
+        "aksi": ["Aksi"],
+        "action": ["Aksi"],
+        "laga": ["Aksi"],
+        "petualangan": ["Petualangan"],
+        "adventure": ["Petualangan"],
+        "action & adventure": ["Aksi", "Petualangan"],
+        "animasi": ["Animasi"],
+        "animation": ["Animasi"],
+        "anime": ["Animasi"],
+        "komedi": ["Komedi"],
+        "comedy": ["Komedi"],
+        "drama": ["Drama"],
+        "horor": ["Horor"],
+        "horror": ["Horor"],
+        "romantis": ["Romantis"],
+        "romance": ["Romantis"],
+        "percintaan": ["Romantis"],
+        "fiksi ilmiah": ["Fiksi Ilmiah"],
+        "science fiction": ["Fiksi Ilmiah"],
+        "sci-fi": ["Fiksi Ilmiah"],
+        "cerita fiksi": ["Fiksi Ilmiah"],
+        "sci-fi & fantasy": ["Fiksi Ilmiah", "Fantasi"],
+        "fantasi": ["Fantasi"],
+        "fantasy": ["Fantasi"],
+        "thriller": ["Thriller"],
+        "cerita seru": ["Thriller"],
+        "misteri": ["Misteri"],
+        "mystery": ["Misteri"],
+        "kriminal / kejahatan": ["Kriminal / Kejahatan"],
+        "kriminal": ["Kriminal / Kejahatan"],
+        "kejahatan": ["Kriminal / Kejahatan"],
+        "crime": ["Kriminal / Kejahatan"],
+        "sejarah": ["Sejarah"],
+        "history": ["Sejarah"],
+        "biografi": ["Biografi"],
+        "biography": ["Biografi"],
+        "biopic": ["Biografi"],
+        "perang": ["Perang"],
+        "war": ["Perang"],
+        "war & politics": ["Perang"],
+        "musikal": ["Musikal"],
+        "musical": ["Musikal"],
+        "musik": ["Musikal"],
+        "music": ["Musikal"],
+        "western": ["Western"],
+        "barat": ["Western"],
+        "keluarga": ["Keluarga"],
+        "family": ["Keluarga"],
+        "dokumenter": ["Dokumenter"],
+        "documentary": ["Dokumenter"]
+    };
 
     var Dialog = null;
     var Toast = null;
@@ -925,61 +996,64 @@
             .filter(Boolean);
     }
 
-    function syncGenreHidden() {
-        genreInput.value = genreTags.join(", ");
-    }
-
-    function renderGenreTags() {
-        genreTagsBox.textContent = "";
-        genreTags.forEach(function (tag) {
-            var chip = el("span", "tag-chip");
-            chip.appendChild(document.createTextNode(tag));
-            var remove = el("button", "tag-chip__remove", "×");
-            remove.type = "button";
-            remove.setAttribute("aria-label", "Hapus genre " + tag);
-            remove.dataset.tag = tag;
-            chip.appendChild(remove);
-            genreTagsBox.appendChild(chip);
-        });
-    }
-
-    function setGenreTags(tags) {
-        var seen = {};
-        genreTags = tags.filter(function (tag) {
-            var key = tag.toLowerCase();
-            if (!tag || seen[key]) return false;
-            seen[key] = true;
-            return true;
-        });
-        renderGenreTags();
-        syncGenreHidden();
-    }
-
-    function addGenreTag(raw) {
-        var parts = splitGenreText(raw);
-        if (!parts.length) {
-            genreEntry.value = "";
-            closeGenreSuggestions();
-            return;
-        }
-        var next = genreTags.slice();
-        var changed = false;
-        parts.forEach(function (tag) {
-            var exists = next.some(function (t) {
-                return t.toLowerCase() === tag.toLowerCase();
-            });
-            if (!exists) {
-                next.push(tag);
-                changed = true;
+    function normalizeGenreList(raw) {
+        var parts = Array.isArray(raw) ? raw : splitGenreText(raw);
+        var selected = {};
+        parts.forEach(function (part) {
+            var key = String(part || "").trim().toLowerCase();
+            if (!key) return;
+            var mapped = GENRE_ALIAS_MAP[key];
+            if (mapped) {
+                mapped.forEach(function (g) { selected[g] = true; });
+                return;
             }
+            GENRE_OPTIONS.forEach(function (opt) {
+                if (opt.toLowerCase() === key) selected[opt] = true;
+            });
         });
-        if (changed) setGenreTags(next);
-        genreEntry.value = "";
-        closeGenreSuggestions();
+        return GENRE_OPTIONS.filter(function (opt) {
+            return !!selected[opt];
+        });
     }
 
-    function commitPendingGenre() {
-        if (genreEntry.value.trim()) addGenreTag(genreEntry.value);
+    function syncGenreChecklist(container, hiddenInput) {
+        if (!container || !hiddenInput) return;
+        var selected = [];
+        var boxes = container.querySelectorAll("input[type='checkbox']");
+        boxes.forEach(function (cb) {
+            if (cb.checked) selected.push(cb.value);
+        });
+        hiddenInput.value = selected.join(", ");
+    }
+
+    function renderGenreChecklist(container, hiddenInput, compact) {
+        if (!container) return;
+        container.textContent = "";
+        if (compact) container.classList.add("genre-checklist--compact");
+        GENRE_OPTIONS.forEach(function (genre) {
+            var label = el("label", "genre-check");
+            var cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.value = genre;
+            cb.addEventListener("change", function () {
+                syncGenreChecklist(container, hiddenInput);
+            });
+            label.appendChild(cb);
+            label.appendChild(document.createTextNode(genre));
+            container.appendChild(label);
+        });
+    }
+
+    function setGenreChecklistValues(container, hiddenInput, raw) {
+        if (!container || !hiddenInput) return;
+        var normalized = normalizeGenreList(raw);
+        var active = {};
+        normalized.forEach(function (g) { active[g] = true; });
+        var boxes = container.querySelectorAll("input[type='checkbox']");
+        boxes.forEach(function (cb) {
+            cb.checked = !!active[cb.value];
+        });
+        hiddenInput.value = normalized.join(", ");
     }
 
     function collectKnownSeries() {
@@ -1009,72 +1083,10 @@
         });
     }
 
-    function removeGenreTag(tag) {
-        setGenreTags(
-            genreTags.filter(function (t) {
-                return t !== tag;
-            })
-        );
-    }
-
-    function collectKnownGenres() {
-        var seen = {};
-        var list = [];
-        currentItems.forEach(function (item) {
-            splitGenreText(item.genre).forEach(function (g) {
-                var key = g.toLowerCase();
-                if (!seen[key]) {
-                    seen[key] = true;
-                    list.push(g);
-                }
-            });
-        });
-        return list.sort(function (a, b) {
-            return a.localeCompare(b, "id", { sensitivity: "base" });
-        });
-    }
-
-    function closeGenreSuggestions() {
-        genreSuggest.hidden = true;
-        genreSuggest.textContent = "";
-        genreSuggestIndex = -1;
-    }
-
-    function renderGenreSuggestions(query) {
-        var q = query.trim().toLowerCase();
-        genreSuggest.textContent = "";
-        if (!q) {
-            closeGenreSuggestions();
-            return;
-        }
-        var used = {};
-        genreTags.forEach(function (t) {
-            used[t.toLowerCase()] = true;
-        });
-        var matches = collectKnownGenres()
-            .filter(function (g) {
-                return g.toLowerCase().indexOf(q) !== -1 && !used[g.toLowerCase()];
-            })
-            .slice(0, 6);
-        if (!matches.length) {
-            closeGenreSuggestions();
-            return;
-        }
-        matches.forEach(function (g) {
-            var li = el("li", "", g);
-            li.setAttribute("role", "option");
-            genreSuggest.appendChild(li);
-        });
-        genreSuggestIndex = -1;
-        genreSuggest.hidden = false;
-    }
-
     function openForm(item) {
         form.reset();
         posterPreview.hidden = true;
         posterImg.removeAttribute("src");
-        genreEntry.value = "";
-        closeGenreSuggestions();
         if (tmdbQueryInput) tmdbQueryInput.value = "";
         if (tmdbResults) {
             tmdbResults.textContent = "";
@@ -1092,7 +1104,7 @@
             rowInput.value = item.row;
             videoInput.value = item.video || "";
             judulInput.value = item.judul || "";
-            setGenreTags(splitGenreText(item.genre));
+            setGenreChecklistValues(genreListBox, genreInput, item.genre);
             tahunInput.value = item.tahun || "";
             if (negaraInput) negaraInput.value = item.negara || "";
             seriInput.value = item.seri || "";
@@ -1105,7 +1117,7 @@
         } else {
             formTitle.textContent = "Tambah Film";
             rowInput.value = "";
-            setGenreTags([]);
+            setGenreChecklistValues(genreListBox, genreInput, "");
         }
         syncStatusLock();
         formSnapshot = serializeForm();
@@ -1181,7 +1193,8 @@
             }
         }
         if (!problem) return null;
-        var fieldMap = { judul: judulInput, video: videoInput, poster: posterInput, tahun: tahunInput, seri: seriInput, urutan: urutanInput };
+        var firstGenreBox = genreListBox ? genreListBox.querySelector("input[type='checkbox']") : null;
+        var fieldMap = { judul: judulInput, genre: firstGenreBox, video: videoInput, poster: posterInput, tahun: tahunInput, seri: seriInput, urutan: urutanInput };
         return { field: fieldMap[problem.key] || judulInput, message: problem.message };
     }
 
@@ -1271,7 +1284,16 @@
 
         var grid = el("div", "admin-bulk-row__grid");
         var fJudul = makeBulkField("Judul", "input", "text", { "data-field": "judul", placeholder: "Judul film", full: true });
-        var fGenre = makeBulkField("Genre", "input", "text", { "data-field": "genre", placeholder: "Aksi, Drama" });
+        var bulkGenreWrap = el("div", "admin-field admin-field--full");
+        bulkGenreWrap.appendChild(el("span", "admin-label", "Genre"));
+        var bulkGenreBox = el("div", "genre-checklist genre-checklist--compact");
+        bulkGenreBox.setAttribute("role", "group");
+        bulkGenreBox.setAttribute("aria-label", "Pilih genre film");
+        var bulkGenreHidden = document.createElement("input");
+        bulkGenreHidden.type = "hidden";
+        bulkGenreHidden.setAttribute("data-field", "genre");
+        renderGenreChecklist(bulkGenreBox, bulkGenreHidden, true);
+        bulkGenreWrap.append(bulkGenreBox, bulkGenreHidden);
         var fTahun = makeBulkField("Tahun", "input", "number", { "data-field": "tahun", inputmode: "numeric", min: String(MIN_YEAR), step: "1", placeholder: "2025" });
         var fNegara = makeBulkField("Negara", "select", "", { "data-field": "negara" });
         fNegara.ctrl.append(el("option", "", "Pilih negara (opsional)"), el("option", "", "Indonesia"), el("option", "", "Luar Negeri"));
@@ -1299,7 +1321,7 @@
 
         if (initial) {
             fJudul.ctrl.value = initial.judul || "";
-            fGenre.ctrl.value = initial.genre || "";
+            setGenreChecklistValues(bulkGenreBox, bulkGenreHidden, initial.genre || "");
             fTahun.ctrl.value = initial.tahun || "";
             fNegara.ctrl.value = initial.negara || "";
             fSeri.ctrl.value = initial.seri || "";
@@ -1314,7 +1336,7 @@
             }
         }
 
-        grid.append(fJudul.wrap, fGenre.wrap, fTahun.wrap, fNegara.wrap, fSeri.wrap, fUrutan.wrap, fPoster.wrap, fVideo.wrap, fStatus.wrap, fDesk.wrap);
+        grid.append(fJudul.wrap, bulkGenreWrap, fTahun.wrap, fNegara.wrap, fSeri.wrap, fUrutan.wrap, fPoster.wrap, fVideo.wrap, fStatus.wrap, fDesk.wrap);
         var bulkPicker = el("div", "admin-poster-picker admin-field--full");
         bulkPicker.hidden = true;
         var bulkPickerLabel = el("span", "admin-hint", "Pilih poster TMDB (Original):");
@@ -1382,7 +1404,7 @@
     function applyTmdbItemToForm(item) {
         if (!item) return;
         if (item.judul) judulInput.value = item.judul;
-        if (item.genre) setGenreTags(splitGenreText(item.genre));
+        if (item.genre) setGenreChecklistValues(genreListBox, genreInput, item.genre);
         if (item.tahun) tahunInput.value = String(item.tahun);
         if (negaraInput && item.negara) negaraInput.value = item.negara;
         if (item.poster) {
@@ -1467,7 +1489,11 @@
             if (elField && !elField.value.trim()) elField.value = String(val);
         }
         setIfEmpty("judul", item.judul);
-        setIfEmpty("genre", item.genre);
+        var bulkGenreBox = card.querySelector(".genre-checklist");
+        var bulkGenreHidden = card.querySelector("[data-field='genre']");
+        if (item.genre && bulkGenreBox && bulkGenreHidden && !bulkGenreHidden.value.trim()) {
+            setGenreChecklistValues(bulkGenreBox, bulkGenreHidden, item.genre);
+        }
         setIfEmpty("tahun", item.tahun);
         setIfEmpty("negara", item.negara);
         setIfEmpty("deskripsi", item.deskripsi);
@@ -1718,7 +1744,6 @@
         e.preventDefault();
         if (saving) return;
 
-        commitPendingGenre();
         var problem = validateForm();
         if (problem) {
             Dialog.fire({ icon: "warning", title: "Periksa kembali isian", text: problem.message }).then(function () {
@@ -1947,7 +1972,7 @@
         bulkCopyPromptBtn.addEventListener("click", function () {
             var promptText =
                 'Buatkan daftar film dalam format JSON array murni (tanpa penjelasan) dengan key: ' +
-                '"judul", "genre" (pisahkan koma, bahasa Indonesia), "tahun" (4 digit), ' +
+                '"judul", "genre" (pisahkan koma, WAJIB pilih hanya dari daftar ini: ' + GENRE_OPTIONS.join(", ") + '), "tahun" (4 digit), ' +
                 '"negara" ("Indonesia" atau "Luar Negeri"), "seri" (opsional), "urutan" (angka opsional), ' +
                 '"deskripsi" (sinopsis singkat bahasa Indonesia). Daftar film:\n';
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2068,67 +2093,5 @@
         previewTimer = setTimeout(updatePosterPreview, 350);
     });
 
-    genreEntry.addEventListener("input", function () {
-        var val = genreEntry.value;
-        if (val.indexOf(",") !== -1) {
-            var parts = val.split(",");
-            var tail = parts.pop();
-            var head = parts.join(",");
-            if (head.trim()) addGenreTag(head);
-            genreEntry.value = tail.replace(/^\s+/, "");
-        }
-        renderGenreSuggestions(genreEntry.value);
-    });
-
-    genreEntry.addEventListener("blur", function () {
-        commitPendingGenre();
-    });
-
-    genreEntry.addEventListener("keydown", function (e) {
-        var items = genreSuggest.hidden ? [] : Array.prototype.slice.call(genreSuggest.children);
-        if (e.key === "Enter" || e.key === ",") {
-            e.preventDefault();
-            if (items.length && genreSuggestIndex >= 0 && items[genreSuggestIndex]) {
-                addGenreTag(items[genreSuggestIndex].textContent);
-            } else {
-                addGenreTag(genreEntry.value);
-            }
-            return;
-        }
-        if (e.key === "Backspace" && !genreEntry.value && genreTags.length) {
-            removeGenreTag(genreTags[genreTags.length - 1]);
-            return;
-        }
-        if (e.key === "Escape") {
-            closeGenreSuggestions();
-            return;
-        }
-        if (!items.length) return;
-        if (e.key === "ArrowDown") {
-            e.preventDefault();
-            genreSuggestIndex = (genreSuggestIndex + 1) % items.length;
-        } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            genreSuggestIndex = (genreSuggestIndex - 1 + items.length) % items.length;
-        } else {
-            return;
-        }
-        items.forEach(function (li, i) {
-            li.classList.toggle("is-active", i === genreSuggestIndex);
-        });
-    });
-
-    genreSuggest.addEventListener("click", function (e) {
-        var li = e.target.closest("li");
-        if (li) addGenreTag(li.textContent);
-    });
-
-    genreTagsBox.addEventListener("click", function (e) {
-        var removeBtn = e.target.closest(".tag-chip__remove");
-        if (removeBtn) removeGenreTag(removeBtn.dataset.tag);
-    });
-
-    document.addEventListener("click", function (e) {
-        if (!e.target.closest("#adminGenreTagInput")) closeGenreSuggestions();
-    });
+    renderGenreChecklist(genreListBox, genreInput, false);
 })();

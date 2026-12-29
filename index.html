@@ -21,7 +21,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=45">
+  <link rel="stylesheet" href="css/style.css?v=46">
 </head>
 
 <body>
@@ -461,12 +461,8 @@
             <input type="text" id="adminJudul">
           </div>
           <div class="admin-field admin-field--full">
-            <label for="adminGenreEntry">Genre</label>
-            <div class="tag-input" id="adminGenreTagInput">
-              <div class="tag-input__tags" id="adminGenreTags"></div>
-              <input type="text" id="adminGenreEntry" placeholder="Ketik genre, Enter untuk tambah" autocomplete="off">
-              <ul class="tag-input__suggest" id="adminGenreSuggest" role="listbox" hidden></ul>
-            </div>
+            <span class="admin-label">Genre</span>
+            <div class="genre-checklist" id="adminGenreList" role="group" aria-label="Pilih genre film"></div>
             <input type="hidden" id="adminGenre">
           </div>
           <div class="admin-field admin-field--full">
@@ -564,7 +560,7 @@
 </div>
 
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
-  <script src="js/admin.js?v=30"></script>
+  <script src="js/admin.js?v=31"></script>
 </body>
 
 </html>

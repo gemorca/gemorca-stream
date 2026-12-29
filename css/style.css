@@ -2661,103 +2661,76 @@ textarea {
   background: var(--surface-2);
 }
 
-.tag-input {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 2.75rem;
-  padding: 0.4rem 0.6rem;
+.admin-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.genre-checklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.45rem;
+  padding: 0.6rem;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--bg);
 }
 
-.tag-input:focus-within {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 1px;
-  border-color: transparent;
-}
-
-.tag-input__tags {
-  display: flex;
-  flex-wrap: wrap;
+.genre-checklist--compact {
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
   gap: 0.35rem;
+  padding: 0.5rem;
 }
 
-.tag-chip {
+.genre-check {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.35rem 0.25rem 0.6rem;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 0.82rem;
-}
-
-.tag-chip__remove {
-  display: grid;
-  place-items: center;
-  width: 1.1rem;
-  height: 1.1rem;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 0.9rem;
-  line-height: 1;
-}
-
-.tag-chip__remove:hover {
-  background: var(--line);
-  color: var(--text);
-}
-
-.tag-input input {
-  flex: 1 1 6rem;
-  min-width: 6rem;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-  padding: 0.3rem 0.1rem;
-}
-
-.tag-input input:focus-visible {
-  outline: none;
-}
-
-.tag-input__suggest {
-  position: absolute;
-  top: calc(100% + 0.3rem);
-  left: 0;
-  right: 0;
-  margin: 0;
-  padding: 0.3rem;
-  list-style: none;
-  background: var(--surface);
+  gap: 0.45rem;
+  padding: 0.42rem 0.65rem;
   border: 1px solid var(--line);
   border-radius: 8px;
-  max-height: 10rem;
-  overflow-y: auto;
-  z-index: 5;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-}
-
-.tag-input__suggest li {
-  padding: 0.45rem 0.6rem;
-  border-radius: 6px;
+  background: var(--surface);
+  color: var(--soft);
+  font-size: 0.84rem;
+  line-height: 1.25;
   cursor: pointer;
-  font-size: 0.85rem;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.tag-input__suggest li:hover,
-.tag-input__suggest li.is-active {
-  background: var(--surface-2);
+.genre-checklist--compact .genre-check {
+  padding: 0.32rem 0.5rem;
+  font-size: 0.78rem;
+}
+
+.genre-check:hover {
+  border-color: var(--muted);
+  color: var(--text);
+}
+
+.genre-check input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--accent-strong);
+  cursor: pointer;
+}
+
+.genre-check:has(input:checked) {
+  background: color-mix(in srgb, var(--accent-strong) 18%, var(--surface));
+  border-color: var(--accent-strong);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.genre-check:has(input:focus-visible) {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 1px;
 }
 
 .admin-check {
