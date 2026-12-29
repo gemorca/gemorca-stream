@@ -1788,30 +1788,57 @@
     });
 
     // Akses admin di dalam PWA / aplikasi standalone (tanpa address bar):
-    // 1. Ketuk 5x teks hak cipta di footer dalam 2,5 detik
-    var footerCopyright = document.querySelector(".site-footer .footer-inner p");
-    if (footerCopyright) {
-        var tapCount = 0;
-        var tapTimer = null;
-        footerCopyright.addEventListener("click", function () {
-            tapCount++;
-            clearTimeout(tapTimer);
-            if (tapCount >= 5) {
-                tapCount = 0;
+    // 1. Ketuk 5x logo header
+    var headerLogo = document.querySelector(".site-header .logo");
+    if (headerLogo) {
+        var logoTapCount = 0;
+        var logoTapTimer = null;
+        headerLogo.addEventListener("click", function () {
+            logoTapCount++;
+            clearTimeout(logoTapTimer);
+            if (logoTapCount >= 5) {
+                logoTapCount = 0;
                 if (modal.hidden) openAdmin();
                 return;
             }
-            tapTimer = setTimeout(function () {
-                tapCount = 0;
+            logoTapTimer = setTimeout(function () {
+                logoTapCount = 0;
             }, 2500);
         });
     }
 
-    // 2. Ketik /panel-agil di kolom pencarian utama
+    // 2. Tahan 800ms pada tombol Beranda di navigasi bawah mobile
+    var mobileHomeBtn = document.querySelector('#mobileNav [data-mnav="home"]');
+    if (mobileHomeBtn) {
+        var holdTimer = null;
+        var holdFired = false;
+        mobileHomeBtn.addEventListener("pointerdown", function () {
+            holdFired = false;
+            clearTimeout(holdTimer);
+            holdTimer = setTimeout(function () {
+                holdFired = true;
+                if (modal.hidden) openAdmin();
+            }, 800);
+        });
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+            mobileHomeBtn.addEventListener(ev, function () {
+                clearTimeout(holdTimer);
+            });
+        });
+        mobileHomeBtn.addEventListener("click", function (e) {
+            if (holdFired) {
+                e.preventDefault();
+                e.stopPropagation();
+                holdFired = false;
+            }
+        }, true);
+    }
+
+    // 3. Ketik /adm di kolom pencarian utama
     var mainSearch = byId("searchInput");
     if (mainSearch) {
         mainSearch.addEventListener("input", function () {
-            if (mainSearch.value.trim().toLowerCase() === ADMIN_PATH) {
+            if (mainSearch.value.trim().toLowerCase() === "/adm") {
                 mainSearch.value = "";
                 mainSearch.dispatchEvent(new Event("input", { bubbles: true }));
                 mainSearch.blur();
@@ -1819,16 +1846,6 @@
             }
         });
     }
-
-    // 3. Pintasan keyboard Ctrl+Shift+A (atau Cmd+Shift+A) di PWA desktop
-    document.addEventListener("keydown", function (e) {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key && e.key.toLowerCase() === "a") {
-            if (modal.hidden) {
-                e.preventDefault();
-                openAdmin();
-            }
-        }
-    });
 
     closeBtn.addEventListener("click", requestClose);
     modal.addEventListener("click", function (e) {
