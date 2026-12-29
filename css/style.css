@@ -3420,13 +3420,14 @@ textarea {
   height: calc(568px * var(--mb-scale, 0.925926));
 }
 
-/* Bar tombol toggle "Ganti Format (DASH/MP4)" menyatu dengan background modal nonton (#101114) */
+/* Bar tips + tombol toggle "Ganti Format" menyatu dengan background modal nonton (#101114) */
 .mb-format-bar {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
   flex-shrink: 0;
-  padding: 0.45rem 1.25rem 0.25rem;
+  padding: 0.55rem 1.25rem;
   background: var(--modal-surface);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -3435,10 +3436,37 @@ textarea {
   display: none;
 }
 
+.mb-format-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.42rem;
+  margin: 0;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.38;
+  cursor: pointer;
+}
+
+.mb-format-tip svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  color: var(--accent-strong);
+}
+
+.mb-format-tip strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
 .mb-format-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+  gap: 0.42rem;
   padding: 0.38rem 0.75rem;
   border: 1px solid var(--line);
   border-radius: 999px;

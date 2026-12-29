@@ -49,6 +49,7 @@ let FILMS = [];
   const playerHost = $("#playerHost");
   const mbFormatBar = $("#mbFormatBar");
   const mbFormatToggle = $("#mbFormatToggle");
+  const mbFormatTip = $("#mbFormatTip");
   const playerSurface = $("#playerSurface");
   const playerCover = $("#playerCover");
   const coverButton = $("#coverButton");
@@ -2042,6 +2043,9 @@ let FILMS = [];
         }
       }
     });
+    if (mbFormatTip) {
+      mbFormatTip.addEventListener("click", () => mbFormatToggle.click());
+    }
   }
 
   playerWrap.addEventListener("contextmenu", (e) => e.preventDefault());
