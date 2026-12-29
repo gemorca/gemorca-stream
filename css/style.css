@@ -3217,6 +3217,7 @@ textarea {
 
 .player-wrap {
   position: relative;
+  flex-shrink: 0;
 }
 
 .player {
@@ -3367,24 +3368,132 @@ textarea {
   min-height: 0;
 }
 
+/* Mobile (compact): perluas tinggi player saat tombol Ganti Format dibuka */
+.player-wrap.is-moviebox.is-mb-compact.is-mb-format-open .player {
+  aspect-ratio: auto;
+  /* Total tinggi virtual (video + kontrol + overlay + baris Format/Switch). Naikkan/turunkan 376px jika baris Format terpotong */
+  height: calc(376px * var(--mb-scale, 0.925926));
+}
+
 .player-wrap.is-moviebox.is-mb-compact .player-host iframe {
+  /* Geser ke atas untuk memotong header situs sumber (Colony / Download App) */
   top: calc(-136.08px * var(--mb-scale, 0.925926));
   left: 0;
+  /* Lebar acuan virtual 486px agar proporsi elemen sumber presisi */
   width: 486px;
-  height: 540px;
+  /* Tinggi cukup panjang agar baris Format ikut termuat tanpa reload saat crop dibuka */
+  height: 650px;
   transform: scale(var(--mb-scale, 0.925926));
   transform-origin: top left;
+}
+
+/* Overlay solid penutup baris aksi tengah (Refresh-Next), judul iframe, & ikon pesawat kertas */
+.mb-middle-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  pointer-events: auto;
+  background: var(--surface);
+  cursor: default;
+}
+
+/* Posisi overlay pada Mobile (compact): mulai tepat di bawah kontrol video */
+.player-wrap.is-moviebox.is-mb-compact .mb-middle-overlay {
+  /* Jarak dari atas player ke bawah baris kontrol video. Geser jika kontrol video tertutup atau celah muncul */
+  top: calc(196px * var(--mb-scale, 0.925926));
+  /* Tinggi blok penutup Refresh-Next s.d. judul film. Naikkan/turunkan agar pas di atas baris Format */
+  height: calc(104px * var(--mb-scale, 0.925926));
 }
 
 .player-wrap.is-moviebox:not(.is-mb-compact) .player {
   aspect-ratio: 16 / 8.95;
 }
 
+/* Desktop: perluas tinggi player saat tombol Ganti Format dibuka tanpa menggeser top video */
+.player-wrap.is-moviebox:not(.is-mb-compact).is-mb-format-open .player {
+  aspect-ratio: auto;
+  height: 0;
+  /* 55.9375% = rasio 16/8.95; +116px membuka area baris Format/Switch di bawah */
+  padding-top: calc(55.9375% + 116px);
+}
+
 .player-wrap.is-moviebox:not(.is-mb-compact) .player-host iframe {
+  /* Geser ke atas untuk memotong header situs sumber di Desktop */
   top: -120px;
   left: -28px;
   width: calc(133.3333% + 56px);
-  height: calc(100% + 220px);
+  /* Tambahan tinggi agar area Format di bawah tetap tersedia di dalam iframe */
+  height: calc(100% + 360px);
+}
+
+/* Posisi overlay pada Desktop (tertutup): menutupi teks copyright / tombol Report di bawah kontrol */
+.player-wrap.is-moviebox:not(.is-mb-compact) .mb-middle-overlay {
+  bottom: 0;
+  /* Tinggi bar copyright/Report di bawah kontrol Desktop */
+  height: 38px;
+}
+
+/* Posisi overlay pada Desktop (terbuka): jangkar dari bawah agar tetap tepat di bawah kontrol video */
+.player-wrap.is-moviebox:not(.is-mb-compact).is-mb-format-open .mb-middle-overlay {
+  /* Jarak dari bawah player ke atas baris Format/Switch. Sesuaikan jika Format terpotong/tertutup */
+  bottom: 92px;
+  /* Tinggi area yang ditutup (bar copyright + Refresh-Next + judul iframe) */
+  height: 62px;
+}
+
+/* Bar tombol toggle "Ganti Format (DASH/MP4)" menyatu dengan background website */
+.mb-format-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.45rem 1.25rem 0.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.mb-format-bar[hidden] {
+  display: none;
+}
+
+.mb-format-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--soft);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.mb-format-toggle:hover {
+  background: var(--line);
+  color: var(--text);
+}
+
+.mb-format-toggle svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.mb-format-chevron {
+  transition: transform 0.2s ease;
+}
+
+.player-wrap.is-mb-format-open + .mb-format-bar .mb-format-toggle {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.player-wrap.is-mb-format-open + .mb-format-bar .mb-format-chevron {
+  transform: rotate(180deg);
 }
 
 .player-wrap.is-external.is-moviebox .player-host iframe:fullscreen {

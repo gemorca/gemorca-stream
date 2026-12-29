@@ -47,6 +47,8 @@ let FILMS = [];
   const modalDesc = $("#modalDesc");
   const playerWrap = $("#playerWrap");
   const playerHost = $("#playerHost");
+  const mbFormatBar = $("#mbFormatBar");
+  const mbFormatToggle = $("#mbFormatToggle");
   const playerSurface = $("#playerSurface");
   const playerCover = $("#playerCover");
   const coverButton = $("#coverButton");
@@ -1319,9 +1321,12 @@ let FILMS = [];
       "ui-on",
       "is-external",
       "is-moviebox",
-      "is-mb-compact"
+      "is-mb-compact",
+      "is-mb-format-open"
     );
     playerWrap.style.removeProperty("--mb-scale");
+    if (mbFormatBar) mbFormatBar.hidden = true;
+    if (mbFormatToggle) mbFormatToggle.setAttribute("aria-expanded", "false");
     playerError.hidden = true;
     playerError.textContent = "";
     playerCover.hidden = true;
@@ -1343,6 +1348,13 @@ let FILMS = [];
     blocker.setAttribute("aria-hidden", "true");
     blocker.addEventListener("contextmenu", (e) => e.preventDefault());
     return blocker;
+  }
+
+  function buildMovieboxOverlay() {
+    const overlay = makeEl("div", "mb-middle-overlay");
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.addEventListener("contextmenu", (e) => e.preventDefault());
+    return overlay;
   }
 
   function isMobileDevice() {
@@ -1542,6 +1554,10 @@ let FILMS = [];
     playerHost.appendChild(iframe);
     if (isDrive) {
       playerHost.appendChild(buildDriveLinkBlocker());
+    }
+    if (isMoviebox) {
+      playerHost.appendChild(buildMovieboxOverlay());
+      if (mbFormatBar) mbFormatBar.hidden = false;
     }
   }
 
@@ -2002,6 +2018,13 @@ let FILMS = [];
     if (e.key === "Escape") closeModal();
     else onPlayerKey(e);
   });
+
+  if (mbFormatToggle) {
+    mbFormatToggle.addEventListener("click", () => {
+      const isOpen = playerWrap.classList.toggle("is-mb-format-open");
+      mbFormatToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+  }
 
   playerWrap.addEventListener("contextmenu", (e) => e.preventDefault());
   playerWrap.addEventListener("mousemove", showUi);
