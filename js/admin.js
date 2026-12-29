@@ -1361,7 +1361,7 @@
         posters.forEach(function (p) {
             var btn = el("button", "admin-poster-choice" + (p.url === selectedUrl ? " is-selected" : ""));
             btn.type = "button";
-            btn.title = p.lang ? "Bahasa: " + p.lang.toUpperCase() : "Poster";
+            btn.title = p.lang ? "Bahasa: " + p.lang.toUpperCase() : "No Language";
             var img = document.createElement("img");
             img.src = p.thumb;
             img.alt = "Pilihan poster";
@@ -1484,7 +1484,7 @@
                 posters.forEach(function (p) {
                     var btn = el("button", "admin-poster-choice" + (p.url === item.poster ? " is-selected" : ""));
                     btn.type = "button";
-                    btn.title = p.lang ? "Bahasa: " + p.lang.toUpperCase() : "Poster";
+                    btn.title = p.lang ? "Bahasa: " + p.lang.toUpperCase() : "No Language";
                     var img = document.createElement("img");
                     img.src = p.thumb;
                     img.alt = "Pilihan poster";

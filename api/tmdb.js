@@ -45,19 +45,22 @@ function mapDetailToFilm(detail, type, fallbackOverview) {
     const origin = Array.isArray(detail.origin_country) ? detail.origin_country : [];
     const prod = Array.isArray(detail.production_countries) ? detail.production_countries.map((c) => c.iso_3166_1) : [];
     const isIndo = origin.includes("ID") || prod.includes("ID");
-    const poster = detail.poster_path ? TMDB_ORIG_BASE + detail.poster_path : "";
     const deskripsi = String(detail.overview || fallbackOverview || "").trim();
-    const rawPosters = detail.images && Array.isArray(detail.images.posters) ? detail.images.posters : [];
+    const rawPosters = detail.images && Array.isArray(detail.images.posters) ? detail.images.posters.slice() : [];
+    const langPriority = isIndo ? ["id", null, "en"] : [null, "en", "id"];
+    rawPosters.sort((a, b) => {
+        const la = a && a.iso_639_1 ? a.iso_639_1 : null;
+        const lb = b && b.iso_639_1 ? b.iso_639_1 : null;
+        const pa = langPriority.indexOf(la);
+        const pb = langPriority.indexOf(lb);
+        const ra = pa === -1 ? 99 : pa;
+        const rb = pb === -1 ? 99 : pb;
+        if (ra !== rb) return ra - rb;
+        return (b.vote_average || 0) - (a.vote_average || 0);
+    });
+
     const seenPaths = new Set();
     const posters = [];
-    if (detail.poster_path) {
-        seenPaths.add(detail.poster_path);
-        posters.push({
-            thumb: TMDB_THUMB_BASE + detail.poster_path,
-            url: TMDB_ORIG_BASE + detail.poster_path,
-            lang: detail.original_language || ""
-        });
-    }
     for (const p of rawPosters) {
         if (!p || !p.file_path || seenPaths.has(p.file_path)) continue;
         seenPaths.add(p.file_path);
@@ -66,8 +69,16 @@ function mapDetailToFilm(detail, type, fallbackOverview) {
             url: TMDB_ORIG_BASE + p.file_path,
             lang: p.iso_639_1 || ""
         });
-        if (posters.length >= 12) break;
+        if (posters.length >= 16) break;
     }
+    if (!posters.length && detail.poster_path) {
+        posters.push({
+            thumb: TMDB_THUMB_BASE + detail.poster_path,
+            url: TMDB_ORIG_BASE + detail.poster_path,
+            lang: detail.original_language || ""
+        });
+    }
+    const poster = posters.length ? posters[0].url : (detail.poster_path ? TMDB_ORIG_BASE + detail.poster_path : "");
 
     return {
         id: detail.id,
@@ -86,7 +97,8 @@ function mapDetailToFilm(detail, type, fallbackOverview) {
 async function fetchDetailWithFallback(type, id, auth) {
     const detail = await tmdbFetch("/" + type + "/" + id, {
         language: "id-ID",
-        append_to_response: "images"
+        append_to_response: "images",
+        include_image_language: "id,en,null"
     }, auth);
     let fallbackOverview = "";
     if (!detail.overview) {
