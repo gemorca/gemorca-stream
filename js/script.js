@@ -1851,7 +1851,7 @@ let FILMS = [];
     const shareUrl = url.toString();
     const shareData = {
       title: film.judul,
-      text: "Tonton \"" + film.judul + "\" di Gemorca Film",
+      text: "Tonton \"" + film.judul + "\" di Gemorca Stream",
       url: shareUrl
     };
 

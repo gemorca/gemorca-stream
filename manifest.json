@@ -1,7 +1,7 @@
 {
-  "name": "Gemorca Film",
-  "short_name": "Gemorca Film",
-  "description": "Tonton film pilihan langsung dari browser, di HP maupun laptop.",
+  "name": "Gemorca Stream",
+  "short_name": "Gemorca Stream",
+  "description": "Tonton film dan series pilihan langsung dari browser, di HP maupun laptop.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
