@@ -56,6 +56,7 @@
     var submitBtn = byId("adminSubmit");
     var cancelBtn = byId("adminCancel");
     var videoInput = byId("adminVideo");
+    var movieboxBtn = byId("adminMovieboxBtn");
     var judulInput = byId("adminJudul");
     var genreInput = byId("adminGenre");
     var genreListBox = byId("adminGenreList");
@@ -1346,6 +1347,11 @@
         tmdbRowBtn.addEventListener("click", function () {
             lookupTmdbForBulkRow(card, tmdbRowBtn);
         });
+        var movieboxRowBtn = el("button", "btn btn-ghost admin-list__btn", "Moviebox");
+        movieboxRowBtn.type = "button";
+        movieboxRowBtn.addEventListener("click", function () {
+            openMovieboxSearch(fJudul.ctrl.value);
+        });
         var dupBtn = el("button", "btn btn-ghost admin-list__btn", "Duplikat");
         dupBtn.type = "button";
         dupBtn.addEventListener("click", function () {
@@ -1363,7 +1369,7 @@
             card.remove();
             reindexBulkRows();
         });
-        acts.append(tmdbRowBtn, dupBtn, remBtn);
+        acts.append(tmdbRowBtn, movieboxRowBtn, dupBtn, remBtn);
         head.appendChild(acts);
 
         var grid = el("div", "admin-bulk-row__grid");
@@ -1447,6 +1453,19 @@
         showView("bulk");
         var first = bulkList.querySelector("[data-field='judul']");
         if (first) first.focus();
+    }
+
+    /**
+     * Buka pencarian Moviebox di tab baru berdasarkan judul film.
+     */
+    function openMovieboxSearch(judul) {
+        var query = String(judul || "").trim();
+        if (!query) {
+            toast("info", "Judul masih kosong", "Isi judul film terlebih dahulu untuk mencari di Moviebox.");
+            return;
+        }
+        var url = "https://movieboxonline.net/search-result?keyword=" + encodeURIComponent(query);
+        window.open(url, "_blank", "noopener,noreferrer");
     }
 
     function tmdbRequest(payload) {
@@ -2048,6 +2067,11 @@
         addBulkRow(null);
     });
     if (tmdbBtn) tmdbBtn.addEventListener("click", runSingleTmdbSearch);
+    if (movieboxBtn) {
+        movieboxBtn.addEventListener("click", function () {
+            openMovieboxSearch(judulInput.value);
+        });
+    }
     if (tmdbQueryInput) {
         tmdbQueryInput.addEventListener("keydown", function (e) {
             if (e.key === "Enter") {
