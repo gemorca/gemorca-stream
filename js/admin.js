@@ -1530,14 +1530,10 @@
         toast("success", "Data TMDB diterapkan", item.judul || "Berhasil diisi.");
     }
 
-    function renderTmdbResults(results) {
-        if (!tmdbResults) return;
-        tmdbResults.textContent = "";
-        if (!results || !results.length) {
-            tmdbResults.hidden = true;
-            toast("info", "Tidak ditemukan", "Coba kata kunci atau tempel link TMDB langsung.");
-            return;
-        }
+    /**
+     * Render daftar kartu hasil TMDB beserta poster ke elemen list target.
+     */
+    function appendTmdbResultItems(listEl, results, onPick) {
         results.forEach(function (r) {
             var li = document.createElement("li");
             var btn = el("button", "admin-tmdb-item");
@@ -1555,14 +1551,27 @@
             meta.appendChild(el("span", "admin-tmdb-item__sub", sub));
             btn.appendChild(meta);
             btn.addEventListener("click", function () {
-                btn.disabled = true;
-                tmdbRequest({ id: r.id, type: r.type })
-                    .then(function (data) { applyTmdbItemToForm(data.item); })
-                    .catch(function (err) { toast("error", "Gagal TMDB", err.message); })
-                    .finally(function () { btn.disabled = false; });
+                onPick(r, btn);
             });
             li.appendChild(btn);
-            tmdbResults.appendChild(li);
+            listEl.appendChild(li);
+        });
+    }
+
+    function renderTmdbResults(results) {
+        if (!tmdbResults) return;
+        tmdbResults.textContent = "";
+        if (!results || !results.length) {
+            tmdbResults.hidden = true;
+            toast("info", "Tidak ditemukan", "Coba kata kunci atau tempel link TMDB langsung.");
+            return;
+        }
+        appendTmdbResultItems(tmdbResults, results, function (r, btn) {
+            btn.disabled = true;
+            tmdbRequest({ id: r.id, type: r.type })
+                .then(function (data) { applyTmdbItemToForm(data.item); })
+                .catch(function (err) { toast("error", "Gagal TMDB", err.message); })
+                .finally(function () { btn.disabled = false; });
         });
         tmdbResults.hidden = false;
     }
@@ -1682,20 +1691,24 @@
                             applyTmdbItemToBulkRow(card, d.item);
                         });
                     }
-                    var opts = {};
-                    list.forEach(function (r, idx) {
-                        opts[String(idx)] = (r.judul || "?") + (r.tahun ? " (" + r.tahun + ")" : "") + (r.type === "tv" ? " [Serial]" : "");
-                    });
-                    return Dialog.fire({
-                        title: "Pilih hasil TMDB",
-                        input: "select",
-                        inputOptions: opts,
-                        showCancelButton: true,
-                        confirmButtonText: "Pakai",
-                        cancelButtonText: "Batal"
-                    }).then(function (pick) {
-                        if (!pick.isConfirmed) return;
-                        var chosen = list[Number(pick.value)];
+                    return new Promise(function (resolve) {
+                        var chosen = null;
+                        var pickerUl = el("ul", "admin-tmdb-results");
+                        pickerUl.style.maxHeight = "52vh";
+                        appendTmdbResultItems(pickerUl, list, function (r) {
+                            chosen = r;
+                            window.Swal.close();
+                        });
+                        Dialog.fire({
+                            title: "Pilih hasil TMDB",
+                            html: pickerUl,
+                            showConfirmButton: false,
+                            showCancelButton: true,
+                            cancelButtonText: "Batal"
+                        }).then(function () {
+                            resolve(chosen);
+                        });
+                    }).then(function (chosen) {
                         if (!chosen) return;
                         return tmdbRequest({ id: chosen.id, type: chosen.type }).then(function (d) {
                             applyTmdbItemToBulkRow(card, d.item);

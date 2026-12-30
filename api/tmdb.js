@@ -2,6 +2,20 @@ const TMDB_BASE = "https://api.themoviedb.org/3";
 const TMDB_THUMB_BASE = "https://image.tmdb.org/t/p/w342";
 const TMDB_ORIG_BASE = "https://image.tmdb.org/t/p/original";
 
+const NON_LATIN_RE = /[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Thai}\p{Script=Devanagari}]/u;
+
+function extractTitle(item, type) {
+    return type === "tv"
+        ? (item.name || item.original_name || "")
+        : (item.title || item.original_title || "");
+}
+
+function needsEnglishTitle(title, originalLanguage) {
+    if (originalLanguage === "id") return false;
+    const t = String(title || "").trim();
+    return !t || NON_LATIN_RE.test(t);
+}
+
 function parseTmdbUrlOrId(raw) {
     const s = String(raw || "").trim();
     const urlMatch = s.match(/themoviedb\.org\/(movie|tv)\/(\d+)/i);
@@ -37,8 +51,11 @@ async function tmdbFetch(path, params, auth) {
     return res.json();
 }
 
-function mapDetailToFilm(detail, type, fallbackOverview, images) {
-    const judul = type === "tv" ? (detail.name || detail.original_name || "") : (detail.title || detail.original_title || "");
+function mapDetailToFilm(detail, type, fallbackOverview, fallbackTitle, images) {
+    const rawJudul = extractTitle(detail, type);
+    const judul = (fallbackTitle && needsEnglishTitle(rawJudul, detail.original_language))
+        ? fallbackTitle
+        : rawJudul;
     const dateStr = type === "tv" ? (detail.first_air_date || "") : (detail.release_date || "");
     const tahun = dateStr && /^\d{4}/.test(dateStr) ? dateStr.slice(0, 4) : "";
     const genres = Array.isArray(detail.genres) ? detail.genres.map((g) => g.name).filter(Boolean) : [];
@@ -105,13 +122,16 @@ async function fetchDetailWithFallback(type, id, auth) {
         tmdbFetch("/" + type + "/" + id + "/images", {}, auth).catch(() => null)
     ]);
     let fallbackOverview = "";
-    if (!detail.overview) {
+    let fallbackTitle = "";
+    const idTitle = extractTitle(detail, type);
+    if (!detail.overview || needsEnglishTitle(idTitle, detail.original_language)) {
         try {
             const en = await tmdbFetch("/" + type + "/" + id, { language: "en-US" }, auth);
             fallbackOverview = en.overview || "";
+            fallbackTitle = extractTitle(en, type);
         } catch (e) { }
     }
-    return mapDetailToFilm(detail, type, fallbackOverview, images);
+    return mapDetailToFilm(detail, type, fallbackOverview, fallbackTitle, images);
 }
 
 export default async function handler(req, res) {
@@ -158,22 +178,42 @@ export default async function handler(req, res) {
             include_adult: "false"
         }, auth);
 
-        const results = (data.results || [])
+        const rawItems = (data.results || [])
             .filter((r) => r.media_type === "movie" || r.media_type === "tv")
-            .slice(0, 8)
-            .map((r) => {
-                const type = r.media_type;
-                const judul = type === "tv" ? (r.name || r.original_name || "") : (r.title || r.original_title || "");
-                const dateStr = type === "tv" ? (r.first_air_date || "") : (r.release_date || "");
-                return {
-                    id: r.id,
-                    type,
-                    judul,
-                    tahun: dateStr && /^\d{4}/.test(dateStr) ? dateStr.slice(0, 4) : "",
-                    poster: r.poster_path ? TMDB_THUMB_BASE + r.poster_path : "",
-                    deskripsi: String(r.overview || "").trim()
-                };
-            });
+            .slice(0, 8);
+
+        const needEn = rawItems.some((r) => needsEnglishTitle(extractTitle(r, r.media_type), r.original_language));
+        const enTitles = new Map();
+        if (needEn) {
+            try {
+                const enData = await tmdbFetch("/search/multi", {
+                    query,
+                    language: "en-US",
+                    include_adult: "false"
+                }, auth);
+                (enData.results || []).forEach((r) => {
+                    if (r.media_type === "movie" || r.media_type === "tv") {
+                        enTitles.set(r.media_type + ":" + r.id, extractTitle(r, r.media_type));
+                    }
+                });
+            } catch (e) { }
+        }
+
+        const results = rawItems.map((r) => {
+            const type = r.media_type;
+            const idJudul = extractTitle(r, type);
+            const enJudul = enTitles.get(type + ":" + r.id);
+            const judul = (enJudul && needsEnglishTitle(idJudul, r.original_language)) ? enJudul : idJudul;
+            const dateStr = type === "tv" ? (r.first_air_date || "") : (r.release_date || "");
+            return {
+                id: r.id,
+                type,
+                judul,
+                tahun: dateStr && /^\d{4}/.test(dateStr) ? dateStr.slice(0, 4) : "",
+                poster: r.poster_path ? TMDB_THUMB_BASE + r.poster_path : "",
+                deskripsi: String(r.overview || "").trim()
+            };
+        });
 
         return res.status(200).json({ ok: true, results });
     } catch (err) {
