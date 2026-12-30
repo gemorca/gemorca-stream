@@ -3924,6 +3924,7 @@ body.is-maintenance .mobile-nav {
   font-size: 0.68rem;
   font-weight: 600;
   line-height: 1.1;
+  text-decoration: none;
   cursor: pointer;
   transition: color 0.2s ease, background-color 0.2s ease, transform 0.15s var(--ease-spring);
 }
