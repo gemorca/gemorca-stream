@@ -1753,6 +1753,7 @@
             genre: rawGenre ? String(rawGenre).trim() : "",
             tahun: pick(["tahun", "year"]),
             negara: pick(["negara", "country"]),
+            tipe: normalizeTipe(pick(["tipe", "type", "jenis"])),
             seri: pick(["seri", "series", "koleksi"]),
             urutan: pick(["urutan", "part", "bagian", "order"]),
             poster: pick(["poster", "posterurl"]),
@@ -1786,7 +1787,7 @@
             return c === "judul" || c === "title" || c === "genre" || c === "tahun";
         });
 
-        var header = hasHeader ? firstLower : ["judul", "genre", "tahun", "negara", "seri", "urutan", "poster", "video", "deskripsi", "status"];
+        var header = hasHeader ? firstLower : ["judul", "genre", "tahun", "negara", "tipe", "seri", "urutan", "poster", "video", "deskripsi", "status"];
         var dataRows = hasHeader ? rows.slice(1) : rows;
         return dataRows.map(function (r) {
             var obj = {};
@@ -2069,10 +2070,10 @@
     if (bulkCopyPromptBtn) {
         bulkCopyPromptBtn.addEventListener("click", function () {
             var promptText =
-                'Buatkan daftar film dalam format JSON array murni (tanpa penjelasan) dengan key: ' +
+                'Buatkan daftar film/series dalam format JSON array murni (tanpa penjelasan) dengan key: ' +
                 '"judul", "genre" (pisahkan koma, WAJIB pilih hanya dari daftar ini: ' + GENRE_OPTIONS.join(", ") + '), "tahun" (4 digit), ' +
-                '"negara" ("Indonesia" atau "Luar Negeri"), "seri" (opsional), "urutan" (angka opsional), ' +
-                '"deskripsi" (sinopsis singkat bahasa Indonesia). Daftar film:\n';
+                '"negara" ("Indonesia" atau "Luar Negeri"), "tipe" ("film" atau "series"), "seri" (opsional), "urutan" (angka opsional), ' +
+                '"deskripsi" (sinopsis singkat bahasa Indonesia). Daftar judul:\n';
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(promptText).then(function () {
                     toast("success", "Prompt disalin", "Tempel ke Claude lalu tambahkan daftar judul filmnya.");
