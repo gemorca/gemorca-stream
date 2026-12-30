@@ -3485,7 +3485,7 @@ textarea {
   .player-wrap.is-moviebox .player {
     aspect-ratio: auto;
     /* Tinggi default player Moviebox (video + baris kontrol, tepat di atas Refresh-Next) */
-    height: calc(241px * var(--mb-scale, 0.925926));
+    height: calc(var(--mb-player-h, 241px) * var(--mb-scale, 0.925926));
     min-height: 0;
   }
 }
@@ -3504,18 +3504,18 @@ textarea {
 .player-wrap.is-moviebox .player {
   aspect-ratio: auto;
   /* Tinggi tertutup: menampilkan video + kontrol player saja (y_doc 88px..329px = 241px) */
-  height: calc(241px * var(--mb-scale, 0.925926));
+  height: calc(var(--mb-player-h, 241px) * var(--mb-scale, 0.925926));
   min-height: 0;
 }
 
 .player-wrap.is-moviebox .player-host iframe {
   /* Crop bagian atas: memotong header Colony/Download App (56px) + bar ikon Report (32px) = -88px */
-  top: calc(-88px * var(--mb-scale, 0.925926));
+  top: calc(var(--mb-crop-top, 88px) * var(--mb-scale, 0.925926) * -1);
   left: 0;
   /* Lebar acuan virtual 486px */
-  width: 486px;
+  width: var(--mb-vwidth, 486px);
   /* Tinggi virtual iframe: cukup untuk memuat baris Format & popup Video format (DASH/MP4) di bagian bawah */
-  height: 656px;
+  height: var(--mb-vheight, 656px);
   transform: scale(var(--mb-scale, 0.925926));
   transform-origin: top left;
 }
@@ -3535,15 +3535,15 @@ textarea {
 /* Posisi default overlay (Mobile tertutup & Mobile terbuka): tepat di bawah baris kontrol video */
 .player-wrap.is-moviebox .mb-middle-overlay {
   /* Mulai tepat di bawah bar kontrol hitam (241px) sehingga tombol fullscreen di atasnya bebas diklik & ikon Refresh tidak mengintip */
-  top: calc(241px * var(--mb-scale, 0.925926));
+  top: calc(var(--mb-player-h, 241px) * var(--mb-scale, 0.925926));
   /* Tinggi penutup area Refresh-Next s.d. judul film & pesawat kertas (113px -> berakhir di 354px, tepat di atas baris Format & popup Video format) */
-  height: calc(113px * var(--mb-scale, 0.925926));
+  height: calc(var(--mb-overlay-h, 113px) * var(--mb-scale, 0.925926));
 }
 
 /* Saat Ganti Format dibuka (Mobile & Desktop): perluas tinggi player ke bawah tanpa menggeser/memotong video di atas */
 .player-wrap.is-moviebox.is-mb-format-open .player {
   /* 656px (tinggi iframe) - 88px (crop atas) = 568px agar video tetap utuh + baris Format & popup Video format (DASH/MP4) tampil penuh */
-  height: calc(568px * var(--mb-scale, 0.925926));
+  height: calc(var(--mb-open-h, 568px) * var(--mb-scale, 0.925926));
 }
 
 /* Bar tips + tombol toggle "Ganti Format" menyatu dengan background modal nonton (#101114) */

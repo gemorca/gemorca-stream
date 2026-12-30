@@ -87,8 +87,15 @@ let FILMS = [];
   const HISTORY_MAX = 8;
   const HISTORY_SAVE_INTERVAL_MS = 5000;
   const IFRAME_LOAD_TIMEOUT_MS = 7500;
-  const MOVIEBOX_VIRTUAL_WIDTH = 486;
-  const MOVIEBOX_COMPACT_MAX = 600;
+  const MB_CROP = Object.assign({
+    VIRTUAL_WIDTH: 486,
+    VIRTUAL_HEIGHT: 656,
+    COMPACT_MAX: 600,
+    CROP_TOP: 88,
+    PLAYER_HEIGHT: 241,
+    OVERLAY_HEIGHT: 113,
+    OPEN_HEIGHT: 568
+  }, CFG.MOVIEBOX_CROP || {});
   const HLS_CDN_URL = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
   const SPEED_RATES = [1, 1.25, 1.5, 2, 0.75];
   const SHEET_CACHE_KEY = "gemorcafilm_sheet_cache";
@@ -1333,6 +1340,9 @@ let FILMS = [];
       "is-mb-format-open"
     );
     playerWrap.style.removeProperty("--mb-scale");
+    ["--mb-vwidth", "--mb-vheight", "--mb-crop-top", "--mb-player-h", "--mb-overlay-h", "--mb-open-h"].forEach((p) => {
+      playerWrap.style.removeProperty(p);
+    });
     const modalBox = modal ? modal.querySelector(".modal-box") : null;
     if (modalBox) modalBox.classList.remove("has-mb-format-open");
     if (mbFormatBar) mbFormatBar.hidden = true;
@@ -1498,8 +1508,14 @@ let FILMS = [];
     if (!playerWrap.classList.contains("is-moviebox")) return;
     const width = playerHost.clientWidth;
     if (width <= 0) return;
-    playerWrap.style.setProperty("--mb-scale", (width / MOVIEBOX_VIRTUAL_WIDTH).toFixed(6));
-    playerWrap.classList.toggle("is-mb-compact", width < MOVIEBOX_COMPACT_MAX);
+    playerWrap.style.setProperty("--mb-scale", (width / MB_CROP.VIRTUAL_WIDTH).toFixed(6));
+    playerWrap.style.setProperty("--mb-vwidth", MB_CROP.VIRTUAL_WIDTH + "px");
+    playerWrap.style.setProperty("--mb-vheight", MB_CROP.VIRTUAL_HEIGHT + "px");
+    playerWrap.style.setProperty("--mb-crop-top", MB_CROP.CROP_TOP + "px");
+    playerWrap.style.setProperty("--mb-player-h", MB_CROP.PLAYER_HEIGHT + "px");
+    playerWrap.style.setProperty("--mb-overlay-h", MB_CROP.OVERLAY_HEIGHT + "px");
+    playerWrap.style.setProperty("--mb-open-h", MB_CROP.OPEN_HEIGHT + "px");
+    playerWrap.classList.toggle("is-mb-compact", width < MB_CROP.COMPACT_MAX);
   }
 
   if ("ResizeObserver" in window) {
