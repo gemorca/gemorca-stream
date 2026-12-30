@@ -2537,11 +2537,12 @@ textarea {
 
 .admin-tmdb-bar {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
 .admin-tmdb-bar input {
-  flex: 1;
+  flex: 1 1 180px;
   min-width: 0;
   padding: 0.5rem 0.7rem;
   border: 1px solid var(--line);
@@ -2550,6 +2551,24 @@ textarea {
   color: var(--text);
   font: inherit;
   font-size: 0.85rem;
+}
+
+.admin-video-wrap {
+  display: flex;
+  gap: 0.45rem;
+  align-items: stretch;
+}
+
+.admin-video-wrap input {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-paste-btn {
+  padding: 0.42rem 0.65rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .admin-tmdb-results {

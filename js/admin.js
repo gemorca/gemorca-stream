@@ -56,6 +56,7 @@
     var submitBtn = byId("adminSubmit");
     var cancelBtn = byId("adminCancel");
     var videoInput = byId("adminVideo");
+    var videoPasteBtn = byId("adminVideoPasteBtn");
     var movieboxBtn = byId("adminMovieboxBtn");
     var judulInput = byId("adminJudul");
     var genreInput = byId("adminGenre");
@@ -86,6 +87,9 @@
     var saving = false;
     var lastFocus = null;
     var previewTimer = null;
+    var draftSaveTimer = null;
+    var DRAFT_SINGLE_KEY = "gemorcafilm_admin_draft_single";
+    var DRAFT_BULK_KEY = "gemorcafilm_admin_draft_bulk";
 
     var GENRE_OPTIONS = [
         "Aksi",
@@ -463,7 +467,53 @@
         }
     }
 
-    function logoutAdmin() {
+    function readStorageJson(key) {
+        try {
+            var raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function writeStorageJson(key, value) {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) { }
+    }
+
+    function removeStorageKey(key) {
+        try {
+            localStorage.removeItem(key);
+        } catch (e) { }
+    }
+
+    function pasteToInput(inputEl) {
+        if (!inputEl) return;
+        var fallback = function () {
+            inputEl.focus();
+            toast("info", "Tempel manual", "Browser memblokir akses clipboard. Tekan lama lalu pilih Tempel.");
+        };
+        if (!navigator.clipboard || typeof navigator.clipboard.readText !== "function") {
+            fallback();
+            return;
+        }
+        navigator.clipboard.readText()
+            .then(function (text) {
+                var val = String(text || "").trim();
+                if (!val) {
+                    toast("info", "Clipboard kosong", "Salin URL video terlebih dahulu.");
+                    inputEl.focus();
+                    return;
+                }
+                inputEl.value = val;
+                inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+                toast("success", "URL ditempel", "Tautan dari clipboard berhasil ditempel.");
+            })
+            .catch(fallback);
+    }
+
+    function performLogout() {
         currentPin = "";
         try {
             sessionStorage.removeItem(SESSION_PIN_KEY);
@@ -474,6 +524,24 @@
         currentItems = [];
         showView("login");
         toast("info", "Berhasil keluar", "Sesi admin telah diakhiri.");
+    }
+
+    function logoutAdmin() {
+        if (saving) return;
+        flushActiveDraft();
+        var hasUnsaved = (currentView === "form" && isDirty()) || (currentView === "bulk" && isBulkDirty());
+        Dialog.fire({
+            icon: hasUnsaved ? "warning" : "question",
+            title: "Keluar dari Admin?",
+            text: hasUnsaved
+                ? "Anda sedang mengisi form. Isian tetap tersimpan sebagai draft, tetapi sesi admin akan diakhiri."
+                : "Anda harus memasukkan password admin lagi untuk masuk kembali.",
+            showCancelButton: true,
+            confirmButtonText: "Ya, keluar",
+            cancelButtonText: "Batal"
+        }).then(function (result) {
+            if (result.isConfirmed) performLogout();
+        });
     }
 
     logoutBtn.addEventListener("click", logoutAdmin);
@@ -636,7 +704,11 @@
         if (saving) return;
         if ((currentView === "form" && isDirty()) || (currentView === "bulk" && isBulkDirty())) {
             confirmDiscard().then(function (ok) {
-                if (ok) closeAdmin();
+                if (ok) {
+                    if (currentView === "form" && !rowInput.value) removeStorageKey(DRAFT_SINGLE_KEY);
+                    if (currentView === "bulk") removeStorageKey(DRAFT_BULK_KEY);
+                    closeAdmin();
+                }
             });
             return;
         }
@@ -1054,6 +1126,80 @@
         return serializeForm() !== formSnapshot;
     }
 
+    function hasNonEmptySingleDraft(data) {
+        if (!data) return false;
+        return !!(
+            data.judul ||
+            data.genre ||
+            data.tahun ||
+            data.negara ||
+            data.tipe === "series" ||
+            data.seri ||
+            data.urutan ||
+            data.poster ||
+            data.video ||
+            data.deskripsi ||
+            data.status === "segera"
+        );
+    }
+
+    function saveSingleDraftNow() {
+        if (currentView !== "form" || rowInput.value) return;
+        var data = readForm();
+        if (hasNonEmptySingleDraft(data)) {
+            writeStorageJson(DRAFT_SINGLE_KEY, { savedAt: Date.now(), data: data });
+        } else {
+            removeStorageKey(DRAFT_SINGLE_KEY);
+        }
+    }
+
+    function scheduleSingleDraftSave() {
+        if (currentView !== "form" || rowInput.value) return;
+        clearTimeout(draftSaveTimer);
+        draftSaveTimer = setTimeout(saveSingleDraftNow, 250);
+    }
+
+    function saveBulkDraftNow() {
+        if (currentView !== "bulk") return;
+        var rows = Array.prototype.map.call(bulkList.querySelectorAll(".admin-bulk-row"), readBulkRow).filter(function (item) {
+            return !isBulkRowEmpty(item);
+        });
+        if (rows.length) {
+            writeStorageJson(DRAFT_BULK_KEY, { savedAt: Date.now(), rows: rows });
+        } else {
+            removeStorageKey(DRAFT_BULK_KEY);
+        }
+    }
+
+    function scheduleBulkDraftSave() {
+        if (currentView !== "bulk") return;
+        clearTimeout(draftSaveTimer);
+        draftSaveTimer = setTimeout(saveBulkDraftNow, 250);
+    }
+
+    function flushActiveDraft() {
+        clearTimeout(draftSaveTimer);
+        if (currentView === "form" && !rowInput.value) saveSingleDraftNow();
+        else if (currentView === "bulk") saveBulkDraftNow();
+    }
+
+    function applySingleFormValues(data) {
+        if (!data) return;
+        videoInput.value = data.video || "";
+        judulInput.value = data.judul || "";
+        setGenreChecklistValues(genreListBox, genreInput, data.genre || "");
+        tahunInput.value = data.tahun || "";
+        if (negaraInput) negaraInput.value = data.negara || "";
+        if (tipeInput) tipeInput.value = normalizeTipe(data.tipe);
+        seriInput.value = data.seri || "";
+        urutanInput.value = data.urutan || "";
+        posterInput.value = data.poster || "";
+        deskripsiInput.value = data.deskripsi || "";
+        statusInput.value = data.status === "segera" ? "segera" : "";
+        updatePosterPreview();
+        syncStatusLock();
+    }
+
     function updatePosterPreview() {
         var url = posterInput.value.trim();
         if (!isHttps(url)) {
@@ -1206,16 +1352,42 @@
         syncStatusLock();
         formSnapshot = serializeForm();
         showView("form");
+
+        if (!item) {
+            var draft = readStorageJson(DRAFT_SINGLE_KEY);
+            if (draft && draft.data && hasNonEmptySingleDraft(draft.data)) {
+                var draftTitle = draft.data.judul ? ' "' + draft.data.judul + '"' : "";
+                Dialog.fire({
+                    icon: "question",
+                    title: "Lanjutkan draft?",
+                    text: "Ada draft isian" + draftTitle + " yang belum disimpan.",
+                    showCancelButton: true,
+                    confirmButtonText: "Lanjutkan draft",
+                    cancelButtonText: "Mulai baru"
+                }).then(function (res) {
+                    if (res.isConfirmed) {
+                        applySingleFormValues(draft.data);
+                        toast("info", "Draft dipulihkan", "Silakan lanjutkan pengisian.");
+                    } else {
+                        removeStorageKey(DRAFT_SINGLE_KEY);
+                    }
+                });
+            }
+        }
     }
 
     function leaveForm() {
         if (saving) return;
         if (!isDirty()) {
+            if (!rowInput.value) removeStorageKey(DRAFT_SINGLE_KEY);
             showView("list");
             return;
         }
         confirmDiscard().then(function (ok) {
-            if (ok) showView("list");
+            if (ok) {
+                if (!rowInput.value) removeStorageKey(DRAFT_SINGLE_KEY);
+                showView("list");
+            }
         });
     }
 
@@ -1368,6 +1540,7 @@
             if (bulkList.querySelectorAll(".admin-bulk-row").length <= 1) return;
             card.remove();
             reindexBulkRows();
+            scheduleBulkDraftSave();
         });
         acts.append(tmdbRowBtn, movieboxRowBtn, dupBtn, remBtn);
         head.appendChild(acts);
@@ -1398,6 +1571,15 @@
         var fUrutan = makeBulkField("Urutan Seri", "input", "number", { "data-field": "urutan", inputmode: "numeric", min: "1", step: "1", placeholder: "1, 2, ..." });
         var fPoster = makeBulkField("URL Poster", "input", "url", { "data-field": "poster", inputmode: "url", placeholder: "https://...", full: true });
         var fVideo = makeBulkField("URL Video", "input", "url", { "data-field": "video", inputmode: "url", placeholder: "https://youtube.com/... atau drive.google.com/...", full: true });
+        var videoWrap = el("div", "admin-video-wrap");
+        var fVideoPasteBtn = el("button", "btn btn-ghost admin-paste-btn", "Tempel");
+        fVideoPasteBtn.type = "button";
+        fVideoPasteBtn.title = "Tempel URL Video dari clipboard";
+        fVideoPasteBtn.addEventListener("click", function () {
+            pasteToInput(fVideo.ctrl);
+        });
+        videoWrap.append(fVideo.ctrl, fVideoPasteBtn);
+        fVideo.wrap.appendChild(videoWrap);
         var fStatus = makeBulkField("Status", "select", "", { "data-field": "status" });
         fStatus.ctrl.append(el("option", "", "Tayang"), el("option", "", "Segera Hadir"));
         fStatus.ctrl.options[0].value = "";
@@ -1441,6 +1623,7 @@
         card.append(head, grid);
         bulkList.appendChild(card);
         reindexBulkRows();
+        scheduleBulkDraftSave();
     }
 
     function openBulk() {
@@ -1453,6 +1636,28 @@
         showView("bulk");
         var first = bulkList.querySelector("[data-field='judul']");
         if (first) first.focus();
+
+        var draft = readStorageJson(DRAFT_BULK_KEY);
+        if (draft && Array.isArray(draft.rows) && draft.rows.length) {
+            Dialog.fire({
+                icon: "question",
+                title: "Lanjutkan draft?",
+                text: "Ada " + draft.rows.length + " baris film di draft yang belum disimpan.",
+                showCancelButton: true,
+                confirmButtonText: "Lanjutkan draft",
+                cancelButtonText: "Mulai baru"
+            }).then(function (res) {
+                if (res.isConfirmed) {
+                    bulkList.textContent = "";
+                    draft.rows.forEach(function (r) {
+                        addBulkRow(r);
+                    });
+                    toast("info", "Draft dipulihkan", draft.rows.length + " baris film dikembalikan.");
+                } else {
+                    removeStorageKey(DRAFT_BULK_KEY);
+                }
+            });
+        }
     }
 
     /**
@@ -1835,11 +2040,15 @@
     function leaveBulk() {
         if (saving) return;
         if (!isBulkDirty()) {
+            removeStorageKey(DRAFT_BULK_KEY);
             showView("list");
             return;
         }
         confirmDiscard().then(function (ok) {
-            if (ok) showView("list");
+            if (ok) {
+                removeStorageKey(DRAFT_BULK_KEY);
+                showView("list");
+            }
         });
     }
 
@@ -1858,6 +2067,7 @@
 
     function finishSave() {
         formSnapshot = serializeForm();
+        if (!rowInput.value) removeStorageKey(DRAFT_SINGLE_KEY);
         try {
             sessionStorage.removeItem("gemorcafilm_sheet_cache");
         } catch (e) { }
@@ -2183,6 +2393,7 @@
         function next(idx) {
             if (idx >= total) {
                 setBulkSaving(false);
+                removeStorageKey(DRAFT_BULK_KEY);
                 try {
                     sessionStorage.removeItem("gemorcafilm_sheet_cache");
                 } catch (err) { }
@@ -2206,6 +2417,7 @@
                 })
                 .catch(function (err) {
                     setBulkSaving(false);
+                    saveBulkDraftNow();
                     if (savedCount > 0) {
                         try {
                             sessionStorage.removeItem("gemorcafilm_sheet_cache");
@@ -2223,6 +2435,20 @@
     });
     cancelBtn.addEventListener("click", leaveForm);
     videoInput.addEventListener("input", syncStatusLock);
+    if (videoPasteBtn) {
+        videoPasteBtn.addEventListener("click", function () {
+            pasteToInput(videoInput);
+        });
+    }
+
+    form.addEventListener("input", scheduleSingleDraftSave);
+    form.addEventListener("change", scheduleSingleDraftSave);
+    bulkList.addEventListener("input", scheduleBulkDraftSave);
+    bulkList.addEventListener("change", scheduleBulkDraftSave);
+    window.addEventListener("pagehide", flushActiveDraft);
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") flushActiveDraft();
+    });
 
     posterInput.addEventListener("input", function () {
         clearTimeout(previewTimer);
