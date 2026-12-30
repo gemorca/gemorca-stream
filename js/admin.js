@@ -844,35 +844,67 @@
         return tr;
     }
 
+    function buildPageList(current, total) {
+        if (total <= 7) {
+            var all = [];
+            for (var n = 1; n <= total; n++) all.push(n);
+            return all;
+        }
+        var pages = [1];
+        var start = Math.max(2, current - 1);
+        var end = Math.min(total - 1, current + 1);
+        if (current <= 3) end = 4;
+        if (current >= total - 2) start = total - 3;
+
+        if (start > 2) pages.push("...");
+        for (var i = start; i <= end; i++) pages.push(i);
+        if (end < total - 1) pages.push("...");
+        pages.push(total);
+        return pages;
+    }
+
     function renderPagination(totalItems) {
         paginationBox.textContent = "";
         var totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
         if (totalPages <= 1) return;
 
+        var goToPage = function (p) {
+            currentPage = p;
+            renderList();
+            if (listBox) listBox.scrollTop = 0;
+        };
+
         var prevBtn = el("button", "admin-page-btn", "«");
+        prevBtn.type = "button";
+        prevBtn.setAttribute("aria-label", "Halaman sebelumnya");
         prevBtn.disabled = currentPage === 1;
         prevBtn.addEventListener("click", function () {
-            currentPage--;
-            renderList();
+            if (currentPage > 1) goToPage(currentPage - 1);
         });
         paginationBox.appendChild(prevBtn);
 
-        for (var i = 1; i <= totalPages; i++) {
-            (function (p) {
-                var btn = el("button", "admin-page-btn" + (p === currentPage ? " is-active" : ""), String(p));
-                btn.addEventListener("click", function () {
-                    currentPage = p;
-                    renderList();
-                });
-                paginationBox.appendChild(btn);
-            })(i);
-        }
+        buildPageList(currentPage, totalPages).forEach(function (entry) {
+            if (entry === "...") {
+                var dots = el("span", "admin-page-ellipsis", "...");
+                dots.setAttribute("aria-hidden", "true");
+                paginationBox.appendChild(dots);
+                return;
+            }
+            var btn = el("button", "admin-page-btn" + (entry === currentPage ? " is-active" : ""), String(entry));
+            btn.type = "button";
+            if (entry === currentPage) btn.setAttribute("aria-current", "page");
+            btn.addEventListener("click", function () {
+                goToPage(entry);
+            });
+            paginationBox.appendChild(btn);
+        });
 
         var nextBtn = el("button", "admin-page-btn", "»");
+        nextBtn.type = "button";
+        nextBtn.setAttribute("aria-label", "Halaman berikutnya");
         nextBtn.disabled = currentPage === totalPages;
         nextBtn.addEventListener("click", function () {
-            currentPage++;
-            renderList();
+            if (currentPage < totalPages) goToPage(currentPage + 1);
         });
         paginationBox.appendChild(nextBtn);
     }
