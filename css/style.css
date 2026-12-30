@@ -929,13 +929,16 @@ textarea {
 }
 
 @media (max-width: 479px) {
+  .sort {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
   .sort-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+    padding-left: 0.25rem;
+    font-size: 0.72rem;
+    line-height: 1.1;
   }
 }
 
