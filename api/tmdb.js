@@ -37,7 +37,7 @@ async function tmdbFetch(path, params, auth) {
     return res.json();
 }
 
-function mapDetailToFilm(detail, type, fallbackOverview) {
+function mapDetailToFilm(detail, type, fallbackOverview, images) {
     const judul = type === "tv" ? (detail.name || detail.original_name || "") : (detail.title || detail.original_title || "");
     const dateStr = type === "tv" ? (detail.first_air_date || "") : (detail.release_date || "");
     const tahun = dateStr && /^\d{4}/.test(dateStr) ? dateStr.slice(0, 4) : "";
@@ -46,8 +46,13 @@ function mapDetailToFilm(detail, type, fallbackOverview) {
     const prod = Array.isArray(detail.production_countries) ? detail.production_countries.map((c) => c.iso_3166_1) : [];
     const isIndo = origin.includes("ID") || prod.includes("ID");
     const deskripsi = String(detail.overview || fallbackOverview || "").trim();
-    const rawPosters = detail.images && Array.isArray(detail.images.posters) ? detail.images.posters.slice() : [];
-    const langPriority = isIndo ? ["id", null, "en"] : [null, "en", "id"];
+    const rawPosters = images && Array.isArray(images.posters)
+        ? images.posters.slice()
+        : (detail.images && Array.isArray(detail.images.posters) ? detail.images.posters.slice() : []);
+    const origLang = detail.original_language || "";
+    const langPriority = ["id", "en"];
+    if (origLang && !langPriority.includes(origLang)) langPriority.push(origLang);
+    langPriority.push(null);
     rawPosters.sort((a, b) => {
         const la = a && a.iso_639_1 ? a.iso_639_1 : null;
         const lb = b && b.iso_639_1 ? b.iso_639_1 : null;
@@ -69,7 +74,7 @@ function mapDetailToFilm(detail, type, fallbackOverview) {
             url: TMDB_ORIG_BASE + p.file_path,
             lang: p.iso_639_1 || ""
         });
-        if (posters.length >= 16) break;
+        if (posters.length >= 24) break;
     }
     if (!posters.length && detail.poster_path) {
         posters.push({
@@ -95,11 +100,10 @@ function mapDetailToFilm(detail, type, fallbackOverview) {
 }
 
 async function fetchDetailWithFallback(type, id, auth) {
-    const detail = await tmdbFetch("/" + type + "/" + id, {
-        language: "id-ID",
-        append_to_response: "images",
-        include_image_language: "id,en,null"
-    }, auth);
+    const [detail, images] = await Promise.all([
+        tmdbFetch("/" + type + "/" + id, { language: "id-ID" }, auth),
+        tmdbFetch("/" + type + "/" + id + "/images", {}, auth).catch(() => null)
+    ]);
     let fallbackOverview = "";
     if (!detail.overview) {
         try {
@@ -107,7 +111,7 @@ async function fetchDetailWithFallback(type, id, auth) {
             fallbackOverview = en.overview || "";
         } catch (e) { }
     }
-    return mapDetailToFilm(detail, type, fallbackOverview);
+    return mapDetailToFilm(detail, type, fallbackOverview, images);
 }
 
 export default async function handler(req, res) {

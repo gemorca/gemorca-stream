@@ -1474,16 +1474,16 @@
 
     function applyTmdbItemToForm(item) {
         if (!item) return;
-        if (item.judul) judulInput.value = item.judul;
-        if (item.genre) setGenreChecklistValues(genreListBox, genreInput, item.genre);
-        if (item.tahun) tahunInput.value = String(item.tahun);
-        if (negaraInput && item.negara) negaraInput.value = item.negara;
+        if (item.judul && !judulInput.value.trim()) judulInput.value = item.judul;
+        if (item.genre && !genreInput.value.trim()) setGenreChecklistValues(genreListBox, genreInput, item.genre);
+        if (item.tahun && !tahunInput.value.trim()) tahunInput.value = String(item.tahun);
+        if (negaraInput && item.negara && !negaraInput.value.trim()) negaraInput.value = item.negara;
         if (item.poster) {
             posterInput.value = item.poster;
             updatePosterPreview();
         }
         renderPosterPicker(item.posters || [], item.poster || "");
-        if (item.deskripsi) deskripsiInput.value = item.deskripsi;
+        if (item.deskripsi && !deskripsiInput.value.trim()) deskripsiInput.value = item.deskripsi;
         if (item.seri && !seriInput.value.trim()) seriInput.value = item.seri;
         if (tmdbResults) {
             tmdbResults.textContent = "";
