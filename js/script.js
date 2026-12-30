@@ -19,6 +19,8 @@ let FILMS = [];
   const grid = $("#movieGrid");
   const pagination = $("#pagination");
   const chipsBox = $("#genre");
+  const navFilm = $("#navFilm");
+  const navSeries = $("#navSeries");
   const navGenre = $("#navGenre");
   const navFav = $("#navFav");
   const navFavBadge = $("#navFavBadge");
@@ -28,6 +30,8 @@ let FILMS = [];
   const resetButton = $("#resetFilter");
   const sectionTitle = $("#sectionTitle");
   const resultCount = $("#resultCount");
+  const typeBox = $("#typeBox");
+  const typeSelect = $("#typeSelect");
   const sortBox = $("#sortBox");
   const sortSelect = $("#sortSelect");
   const countryBox = $("#countryBox");
@@ -49,6 +53,7 @@ let FILMS = [];
   const playerHost = $("#playerHost");
   const mbFormatBar = $("#mbFormatBar");
   const mbFormatToggle = $("#mbFormatToggle");
+  const mbFormatLabel = $("#mbFormatLabel");
   const mbFormatTip = $("#mbFormatTip");
   const playerSurface = $("#playerSurface");
   const playerCover = $("#playerCover");
@@ -96,6 +101,10 @@ let FILMS = [];
     OVERLAY_HEIGHT: 113,
     OPEN_HEIGHT: 568
   }, CFG.MOVIEBOX_CROP || {});
+  const MB_CROP_SERIES = Object.assign({}, MB_CROP, {
+    VIRTUAL_HEIGHT: 740,
+    OPEN_HEIGHT: 652
+  }, CFG.MOVIEBOX_CROP_SERIES || {});
   const HLS_CDN_URL = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
   const SPEED_RATES = [1, 1.25, 1.5, 2, 0.75];
   const SHEET_CACHE_KEY = "gemorcafilm_sheet_cache";
@@ -125,7 +134,12 @@ let FILMS = [];
   const NEXT_ICON =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
 
-  const state = { query: "", genre: ALL_GENRES, country: "", sort: "newest", page: 1, loadFailed: false };
+  const state = { query: "", genre: ALL_GENRES, type: "", country: "", sort: "newest", page: 1, loadFailed: false };
+
+  function normalizeTipe(raw) {
+    const v = String(raw || "").trim().toLowerCase();
+    return v === "series" || v === "serial" || v === "tv" ? "series" : "film";
+  }
   const player = {
     yt: null,
     video: null,
@@ -557,7 +571,8 @@ let FILMS = [];
       status: col(["status"]),
       seri: col(["seri", "series", "koleksi"]),
       urutan: col(["urutan", "part", "bagian", "order"]),
-      negara: col(["negara", "country"])
+      negara: col(["negara", "country"]),
+      tipe: col(["tipe", "type", "jenis"])
     };
     const val = (row, key) => (idx[key] >= 0 ? (row[idx[key]] || "").trim() : "");
 
@@ -579,6 +594,7 @@ let FILMS = [];
           genre: val(row, "genre"),
           tahun: val(row, "tahun"),
           negara: val(row, "negara"),
+          tipe: normalizeTipe(val(row, "tipe")),
           seri: val(row, "seri"),
           urutan: Number.isFinite(rawOrder) && rawOrder > 0 ? rawOrder : 0,
           posterUrl: poster || (ytId ? "https://img.youtube.com/vi/" + ytId + "/hqdefault.jpg" : ""),
@@ -877,12 +893,13 @@ let FILMS = [];
       return sortFilms(matches, state.sort);
     }
     const matches = FILMS.filter((film) => {
+      const typeOk = !state.type || film.tipe === state.type;
       const genreOk =
         state.genre === ALL_GENRES || splitGenre(film.genre).includes(state.genre);
       const countryOk =
         !state.country || String(film.negara || "").trim().toLowerCase() === state.country.toLowerCase();
       const text = (film.judul + " " + film.genre + " " + (film.negara || "") + " " + (film.tahun || "")).toLowerCase();
-      return genreOk && countryOk && (!q || text.includes(q));
+      return typeOk && genreOk && countryOk && (!q || text.includes(q));
     });
     return sortFilms(matches, state.sort);
   }
@@ -976,6 +993,12 @@ let FILMS = [];
       setText(emptyText, "Coba kata kunci lain atau pilih genre berbeda.");
     }
     if (resetButton) resetButton.hidden = noData;
+    const hasSeries = FILMS.some((f) => f.tipe === "series");
+    const hasFilm = FILMS.some((f) => f.tipe === "film");
+    if (typeBox) typeBox.hidden = !(hasSeries && hasFilm);
+    if (typeSelect) typeSelect.value = state.type;
+    if (navFilm) navFilm.setAttribute("aria-pressed", String(state.type === "film"));
+    if (navSeries) navSeries.setAttribute("aria-pressed", String(state.type === "series"));
     if (countryBox) countryBox.hidden = !FILMS.some((f) => !!f.negara);
     sortBox.hidden = FILMS.length < 2;
 
@@ -983,13 +1006,15 @@ let FILMS = [];
     if (state.genre === FAVORITE_GENRE) sectionTitle.textContent = "\u2665 Favorit Saya";
     else if (q) sectionTitle.textContent = "Hasil untuk \u201C" + q + "\u201D";
     else if (state.genre !== ALL_GENRES) sectionTitle.textContent = state.genre;
-    else sectionTitle.textContent = "Semua Film";
+    else if (state.type === "series") sectionTitle.textContent = "Semua Series";
+    else if (state.type === "film") sectionTitle.textContent = "Semua Film";
+    else sectionTitle.textContent = hasSeries ? "Semua Katalog" : "Semua Film";
 
     if (totalPages > 1) {
       const end = Math.min(start + ITEMS_PER_PAGE, total);
-      resultCount.textContent = start + 1 + "\u2013" + end + " dari " + total + " film";
+      resultCount.textContent = start + 1 + "\u2013" + end + " dari " + total + " tayangan";
     } else {
-      resultCount.textContent = total + " film";
+      resultCount.textContent = total + " tayangan";
     }
     renderHistory();
   }
@@ -997,9 +1022,11 @@ let FILMS = [];
   function resetFilter() {
     state.query = "";
     state.genre = ALL_GENRES;
+    state.type = "";
     state.country = "";
     state.page = 1;
     searchInput.value = "";
+    if (typeSelect) typeSelect.value = "";
     if (countrySelect) countrySelect.value = "";
     if (searchClear) searchClear.hidden = true;
     closeSuggestions();
@@ -1508,14 +1535,15 @@ let FILMS = [];
     if (!playerWrap.classList.contains("is-moviebox")) return;
     const width = playerHost.clientWidth;
     if (width <= 0) return;
-    playerWrap.style.setProperty("--mb-scale", (width / MB_CROP.VIRTUAL_WIDTH).toFixed(6));
-    playerWrap.style.setProperty("--mb-vwidth", MB_CROP.VIRTUAL_WIDTH + "px");
-    playerWrap.style.setProperty("--mb-vheight", MB_CROP.VIRTUAL_HEIGHT + "px");
-    playerWrap.style.setProperty("--mb-crop-top", MB_CROP.CROP_TOP + "px");
-    playerWrap.style.setProperty("--mb-player-h", MB_CROP.PLAYER_HEIGHT + "px");
-    playerWrap.style.setProperty("--mb-overlay-h", MB_CROP.OVERLAY_HEIGHT + "px");
-    playerWrap.style.setProperty("--mb-open-h", MB_CROP.OPEN_HEIGHT + "px");
-    playerWrap.classList.toggle("is-mb-compact", width < MB_CROP.COMPACT_MAX);
+    const crop = player.film && player.film.tipe === "series" ? MB_CROP_SERIES : MB_CROP;
+    playerWrap.style.setProperty("--mb-scale", (width / crop.VIRTUAL_WIDTH).toFixed(6));
+    playerWrap.style.setProperty("--mb-vwidth", crop.VIRTUAL_WIDTH + "px");
+    playerWrap.style.setProperty("--mb-vheight", crop.VIRTUAL_HEIGHT + "px");
+    playerWrap.style.setProperty("--mb-crop-top", crop.CROP_TOP + "px");
+    playerWrap.style.setProperty("--mb-player-h", crop.PLAYER_HEIGHT + "px");
+    playerWrap.style.setProperty("--mb-overlay-h", crop.OVERLAY_HEIGHT + "px");
+    playerWrap.style.setProperty("--mb-open-h", crop.OPEN_HEIGHT + "px");
+    playerWrap.classList.toggle("is-mb-compact", width < crop.COMPACT_MAX);
   }
 
   if ("ResizeObserver" in window) {
@@ -1579,6 +1607,9 @@ let FILMS = [];
     }
     if (isMoviebox) {
       playerHost.appendChild(buildMovieboxOverlay());
+      if (mbFormatLabel) {
+        mbFormatLabel.textContent = film.tipe === "series" ? "Episode & Format" : "Ganti Format";
+      }
       if (mbFormatBar) mbFormatBar.hidden = false;
     }
   }
@@ -2194,7 +2225,7 @@ let FILMS = [];
     header.classList.toggle("is-scrolled", y > 20);
     if (mobileNav && document.activeElement !== searchInput) {
       if (state.genre === FAVORITE_GENRE && y > 120) setMobileNavActive("fav");
-      else if (y > 220) setMobileNavActive("film");
+      else if (y > 220) setMobileNavActive(state.type === "series" ? "series" : "film");
       else setMobileNavActive("home");
     }
     if (!backTop) return;
@@ -2248,14 +2279,13 @@ let FILMS = [];
         resetFilter();
         setMobileNavActive("home");
         window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
-      } else if (action === "film") {
-        if (state.genre === FAVORITE_GENRE) {
-          state.genre = ALL_GENRES;
-          state.page = 1;
-          syncChips();
-          renderGrid();
-        }
-        setMobileNavActive("film");
+      } else if (action === "film" || action === "series") {
+        if (state.genre === FAVORITE_GENRE) state.genre = ALL_GENRES;
+        state.type = action;
+        state.page = 1;
+        syncChips();
+        renderGrid();
+        setMobileNavActive(action);
         $("#film").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
       } else if (action === "fav") {
         state.genre = FAVORITE_GENRE;
@@ -2657,6 +2687,27 @@ let FILMS = [];
     state.page = 1;
     renderGrid();
   });
+
+  function applyTypeNav(targetType) {
+    if (state.genre === FAVORITE_GENRE) state.genre = ALL_GENRES;
+    state.type = state.type === targetType ? "" : targetType;
+    state.page = 1;
+    syncChips();
+    renderGrid();
+    const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("#film").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }
+
+  if (navFilm) navFilm.addEventListener("click", () => applyTypeNav("film"));
+  if (navSeries) navSeries.addEventListener("click", () => applyTypeNav("series"));
+
+  if (typeSelect) {
+    typeSelect.addEventListener("change", () => {
+      state.type = typeSelect.value;
+      state.page = 1;
+      renderGrid();
+    });
+  }
 
   if (countrySelect) {
     countrySelect.addEventListener("change", () => {

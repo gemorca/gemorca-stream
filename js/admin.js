@@ -61,6 +61,7 @@
     var genreListBox = byId("adminGenreList");
     var tahunInput = byId("adminTahun");
     var negaraInput = byId("adminNegara");
+    var tipeInput = byId("adminTipe");
     var seriInput = byId("adminSeri");
     var urutanInput = byId("adminUrutan");
     var seriDatalist = byId("adminSeriList");
@@ -735,6 +736,9 @@
             titleBox.appendChild(el("span", "admin-quick-btn", "Tayang"));
         }
 
+        if (normalizeTipe(item.tipe) === "series") {
+            titleBox.appendChild(el("span", "admin-quick-btn", "Series"));
+        }
         if (item.seri) {
             var orderLabel = item.urutan ? " #" + item.urutan : " (tanpa urutan)";
             titleBox.appendChild(el("span", "admin-quick-btn", item.seri + orderLabel));
@@ -998,13 +1002,20 @@
         });
     }
 
+    function normalizeTipe(raw) {
+        var v = String(raw || "").trim().toLowerCase();
+        return v === "series" || v === "serial" || v === "tv" ? "series" : "film";
+    }
+
     function readForm() {
+        var rawTipe = tipeInput ? normalizeTipe(tipeInput.value) : "film";
         return {
             video: videoInput.value.trim(),
             judul: judulInput.value.trim(),
             genre: genreInput.value.trim(),
             tahun: tahunInput.value.trim(),
             negara: negaraInput ? negaraInput.value.trim() : "",
+            tipe: rawTipe === "series" ? "series" : "",
             seri: seriInput.value.trim(),
             urutan: urutanInput.value.trim(),
             poster: posterInput.value.trim(),
@@ -1178,6 +1189,7 @@
             setGenreChecklistValues(genreListBox, genreInput, item.genre);
             tahunInput.value = item.tahun || "";
             if (negaraInput) negaraInput.value = item.negara || "";
+            if (tipeInput) tipeInput.value = normalizeTipe(item.tipe);
             seriInput.value = item.seri || "";
             urutanInput.value = item.urutan !== undefined && item.urutan !== null ? String(item.urutan) : "";
             posterInput.value = item.poster || "";
@@ -1301,6 +1313,7 @@
             genre: row.querySelector("[data-field='genre']").value.trim(),
             tahun: row.querySelector("[data-field='tahun']").value.trim(),
             negara: row.querySelector("[data-field='negara']").value.trim(),
+            tipe: row.querySelector("[data-field='tipe']").value === "series" ? "series" : "",
             seri: row.querySelector("[data-field='seri']").value.trim(),
             urutan: row.querySelector("[data-field='urutan']").value.trim(),
             poster: row.querySelector("[data-field='poster']").value.trim(),
@@ -1371,6 +1384,10 @@
         fNegara.ctrl.options[0].value = "";
         fNegara.ctrl.options[1].value = "Indonesia";
         fNegara.ctrl.options[2].value = "Luar Negeri";
+        var fTipe = makeBulkField("Tipe", "select", "", { "data-field": "tipe" });
+        fTipe.ctrl.append(el("option", "", "Film"), el("option", "", "Series"));
+        fTipe.ctrl.options[0].value = "film";
+        fTipe.ctrl.options[1].value = "series";
         var fSeri = makeBulkField("Nama Seri", "input", "text", { "data-field": "seri", list: "adminSeriList", placeholder: "Nama Seri (opsional)" });
         var fUrutan = makeBulkField("Urutan Seri", "input", "number", { "data-field": "urutan", inputmode: "numeric", min: "1", step: "1", placeholder: "1, 2, ..." });
         var fPoster = makeBulkField("URL Poster", "input", "url", { "data-field": "poster", inputmode: "url", placeholder: "https://...", full: true });
@@ -1395,6 +1412,7 @@
             setGenreChecklistValues(bulkGenreBox, bulkGenreHidden, initial.genre || "");
             fTahun.ctrl.value = initial.tahun || "";
             fNegara.ctrl.value = initial.negara || "";
+            fTipe.ctrl.value = normalizeTipe(initial.tipe);
             fSeri.ctrl.value = initial.seri || "";
             fUrutan.ctrl.value = initial.urutan !== undefined && initial.urutan !== null ? String(initial.urutan) : "";
             fPoster.ctrl.value = initial.poster || "";
@@ -1407,7 +1425,7 @@
             }
         }
 
-        grid.append(fJudul.wrap, bulkGenreWrap, fTahun.wrap, fNegara.wrap, fSeri.wrap, fUrutan.wrap, fPoster.wrap, fVideo.wrap, fStatus.wrap, fDesk.wrap);
+        grid.append(fJudul.wrap, bulkGenreWrap, fTahun.wrap, fNegara.wrap, fTipe.wrap, fSeri.wrap, fUrutan.wrap, fPoster.wrap, fVideo.wrap, fStatus.wrap, fDesk.wrap);
         var bulkPicker = el("div", "admin-poster-picker admin-field--full");
         bulkPicker.hidden = true;
         var bulkPickerLabel = el("span", "admin-hint", "Pilih poster TMDB (Original):");
@@ -1478,6 +1496,7 @@
         if (item.genre && !genreInput.value.trim()) setGenreChecklistValues(genreListBox, genreInput, item.genre);
         if (item.tahun && !tahunInput.value.trim()) tahunInput.value = String(item.tahun);
         if (negaraInput && item.negara && !negaraInput.value.trim()) negaraInput.value = item.negara;
+        if (tipeInput && item.type) tipeInput.value = item.type === "tv" ? "series" : "film";
         if (item.poster) {
             posterInput.value = item.poster;
             updatePosterPreview();
@@ -1567,6 +1586,10 @@
         }
         setIfEmpty("tahun", item.tahun);
         setIfEmpty("negara", item.negara);
+        if (item.type) {
+            var tipeEl = card.querySelector("[data-field='tipe']");
+            if (tipeEl) tipeEl.value = item.type === "tv" ? "series" : "film";
+        }
         setIfEmpty("deskripsi", item.deskripsi);
         setIfEmpty("seri", item.seri);
         var posterEl = card.querySelector("[data-field='poster']");

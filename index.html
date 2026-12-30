@@ -54,9 +54,9 @@
 
       <nav class="nav" aria-label="Navigasi utama">
         <a href="#top" class="nav-link" data-home>Beranda</a>
-        <a href="#film" class="nav-link">Film</a>
+        <button type="button" class="nav-link" id="navFilm" aria-pressed="false">Film</button>
+        <button type="button" class="nav-link" id="navSeries" aria-pressed="false">Series</button>
         <a href="#genre" class="nav-link" id="navGenre">Genre</a>
-        <a href="https://gemorca-series.vercel.app" class="nav-link">Series</a>
         <button type="button" class="nav-link nav-fav" id="navFav" aria-pressed="false">
           <span>Favorit</span>
           <span class="nav-fav__badge" id="navFavBadge" hidden>0</span>
@@ -123,6 +123,14 @@
           <h2 id="sectionTitle">Semua Film</h2>
           <div class="section-tools">
             <span class="count" id="resultCount"></span>
+            <label class="sort" id="typeBox" hidden>
+              <span class="sort-label">Tipe</span>
+              <select id="typeSelect">
+                <option value="">Semua</option>
+                <option value="film">Film</option>
+                <option value="series">Series</option>
+              </select>
+            </label>
             <label class="sort" id="countryBox" hidden>
               <span class="sort-label">Negara</span>
               <select id="countrySelect">
@@ -314,7 +322,7 @@
             <line x1="4" y1="17" x2="20" y2="17" />
             <circle cx="15" cy="17" r="2" fill="currentColor" />
           </svg>
-          <span>Ganti Format</span>
+          <span id="mbFormatLabel">Ganti Format</span>
           <svg class="mb-format-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 12 15 18 9" />
@@ -353,16 +361,16 @@
         <rect x="2.5" y="4" width="19" height="16" rx="2.5" />
         <path d="M7 4v16M17 4v16M2.5 9h4.5M17 9h4.5M2.5 15h4.5M17 15h4.5" />
       </svg>
-      <span>Katalog</span>
+      <span>Film</span>
     </button>
-    <a href="https://gemorca-series.vercel.app" class="mobile-nav__item">
+    <button type="button" class="mobile-nav__item" data-mnav="series">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
         stroke-linejoin="round" aria-hidden="true">
         <rect x="2.5" y="6" width="19" height="14" rx="2.5" />
         <path d="M8 2.5L12 6l4-3.5" />
       </svg>
       <span>Series</span>
-    </a>
+    </button>
     <button type="button" class="mobile-nav__item" data-mnav="fav">
       <span class="mobile-nav__icon-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -506,6 +514,13 @@
               <option value="">Pilih negara (opsional)</option>
               <option value="Indonesia">Indonesia</option>
               <option value="Luar Negeri">Luar Negeri</option>
+            </select>
+          </div>
+          <div class="admin-field admin-field--full">
+            <label for="adminTipe">Tipe</label>
+            <select id="adminTipe">
+              <option value="film">Film</option>
+              <option value="series">Series</option>
             </select>
           </div>
           <div class="admin-field">
