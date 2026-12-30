@@ -2692,7 +2692,108 @@ let FILMS = [];
     );
   }
 
+  const DEV_BYPASS_KEY = "gemorcafilm_dev_bypass";
+  const PREVIEW_MAINT_KEY = "gemorcafilm_preview_maint";
+  const MAINT_CACHE_KEY = "gemorcafilm_maint_cache";
+  const maintOverlay = $("#maintenanceOverlay");
+  const maintExitPreviewBtn = $("#maintExitPreview");
+  const devMaintBanner = $("#devMaintBanner");
+  const devMaintPreviewBtn = $("#devMaintPreviewBtn");
+  let isMaintenanceActive = false;
+
+  function isDevBypass() {
+    try {
+      return (
+        localStorage.getItem(DEV_BYPASS_KEY) === "1" ||
+        Boolean(sessionStorage.getItem("gemorcafilm_admin_pin"))
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  function isPreviewingMaintenance() {
+    try {
+      return sessionStorage.getItem(PREVIEW_MAINT_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function applyMaintenanceUI(active) {
+    isMaintenanceActive = Boolean(active);
+    const dev = isDevBypass();
+    const preview = dev && isPreviewingMaintenance();
+    const showOverlay = isMaintenanceActive && (!dev || preview);
+
+    if (maintOverlay) maintOverlay.hidden = !showOverlay;
+    if (maintExitPreviewBtn) maintExitPreviewBtn.hidden = !(showOverlay && preview);
+    if (devMaintBanner) devMaintBanner.hidden = !(isMaintenanceActive && dev && !preview);
+
+    if (showOverlay) {
+      document.body.classList.add("no-scroll");
+      if (modal && !modal.hidden) closeModal();
+    } else {
+      const adminOpen = $("#adminModal") && !$("#adminModal").hidden;
+      const playerOpen = modal && !modal.hidden;
+      if (!adminOpen && !playerOpen) {
+        document.body.classList.remove("no-scroll");
+      }
+    }
+  }
+
+  async function checkMaintenance() {
+    try {
+      const cached = localStorage.getItem(MAINT_CACHE_KEY);
+      if (cached === "1" || cached === "0") {
+        applyMaintenanceUI(cached === "1");
+      }
+    } catch {}
+
+    if (!STATS_URL) return;
+    try {
+      const res = await fetch(STATS_URL + "?action=status", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.ok) {
+        const active = Boolean(data.maintenance);
+        try {
+          localStorage.setItem(MAINT_CACHE_KEY, active ? "1" : "0");
+        } catch {}
+        applyMaintenanceUI(active);
+      }
+    } catch {}
+  }
+
+  if (devMaintPreviewBtn) {
+    devMaintPreviewBtn.addEventListener("click", () => {
+      try {
+        sessionStorage.setItem(PREVIEW_MAINT_KEY, "1");
+      } catch {}
+      applyMaintenanceUI(isMaintenanceActive);
+    });
+  }
+
+  if (maintExitPreviewBtn) {
+    maintExitPreviewBtn.addEventListener("click", () => {
+      try {
+        sessionStorage.removeItem(PREVIEW_MAINT_KEY);
+      } catch {}
+      applyMaintenanceUI(isMaintenanceActive);
+    });
+  }
+
+  window.addEventListener("gemorca:maintenance-changed", (e) => {
+    const active = Boolean(e && e.detail && e.detail.maintenance);
+    applyMaintenanceUI(active);
+  });
+
+  window.addEventListener("gemorca:dev-bypass-changed", () => {
+    applyMaintenanceUI(isMaintenanceActive);
+  });
+
   async function init() {
+    checkMaintenance();
     $("#year").textContent = new Date().getFullYear();
     syncFavBadges();
     onScroll();

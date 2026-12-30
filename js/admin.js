@@ -29,6 +29,7 @@
     var countEl = byId("adminCount");
     var searchInput = byId("adminSearch");
     var refreshCacheBtn = byId("adminRefreshCache");
+    var maintBtn = byId("adminMaintBtn");
     var addNewBtn = byId("adminAddNew");
     var addBulkBtn = byId("adminAddBulk");
     var paginationBox = byId("adminPagination");
@@ -73,6 +74,7 @@
     var posterPickerList = byId("adminPosterPickerList");
 
     var currentPin = "";
+    var currentMaint = false;
     var currentItems = [];
     var currentView = "login";
     var currentFilter = "all";
@@ -463,7 +465,10 @@
         currentPin = "";
         try {
             sessionStorage.removeItem(SESSION_PIN_KEY);
+            localStorage.removeItem("gemorcafilm_dev_bypass");
+            sessionStorage.removeItem("gemorcafilm_preview_maint");
         } catch (e) { }
+        window.dispatchEvent(new CustomEvent("gemorca:dev-bypass-changed"));
         currentItems = [];
         showView("login");
         toast("info", "Berhasil keluar", "Sesi admin telah diakhiri.");
@@ -521,17 +526,81 @@
         pinToggle.classList.toggle("is-on", visible);
     }
 
+    function updateMaintButton(active) {
+        currentMaint = Boolean(active);
+        if (!maintBtn) return;
+        maintBtn.classList.toggle("is-active", currentMaint);
+        maintBtn.setAttribute("aria-pressed", currentMaint ? "true" : "false");
+        maintBtn.textContent = currentMaint ? "Maintenance: ON" : "Maintenance: OFF";
+        try {
+            localStorage.setItem("gemorcafilm_maint_cache", currentMaint ? "1" : "0");
+        } catch (e) { }
+        window.dispatchEvent(new CustomEvent("gemorca:maintenance-changed", {
+            detail: { maintenance: currentMaint }
+        }));
+    }
+
+    function syncMaintenanceStatus() {
+        if (!WEBAPP_URL) return;
+        request("?action=status")
+            .then(function (data) {
+                if (data && data.ok) updateMaintButton(Boolean(data.maintenance));
+            })
+            .catch(function () { });
+    }
+
+    if (maintBtn) {
+        maintBtn.addEventListener("click", function () {
+            if (!currentPin || saving) return;
+            var nextState = !currentMaint;
+            var title = nextState ? "Aktifkan Mode Maintenance?" : "Matikan Mode Maintenance?";
+            var text = nextState
+                ? "Pengunjung akan melihat halaman perbaikan. Anda sebagai developer tetap bisa akses film."
+                : "Website akan kembali terbuka untuk semua pengunjung.";
+            Swal.fire({
+                title: title,
+                text: text,
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: nextState ? "Ya, Aktifkan" : "Ya, Matikan",
+                cancelButtonText: "Batal",
+                background: "#18191e",
+                color: "#f5f5f7"
+            }).then(function (res) {
+                if (!res.isConfirmed) return;
+                maintBtn.disabled = true;
+                request(null, { pin: currentPin, action: "maintenance", enabled: nextState })
+                    .then(function (data) {
+                        if (!data || !data.ok) throw serverFail((data && data.error) || "Gagal mengubah mode maintenance.");
+                        updateMaintButton(Boolean(data.maintenance));
+                        toast("success", "Berhasil", nextState ? "Mode maintenance aktif." : "Mode maintenance dimatikan.");
+                    })
+                    .catch(function (err) {
+                        toast("error", "Gagal", errMessage(err));
+                    })
+                    .finally(function () {
+                        maintBtn.disabled = false;
+                    });
+            });
+        });
+    }
+
     function openAdmin() {
         lastFocus = document.activeElement;
         modal.hidden = false;
         document.body.classList.add("no-scroll");
 
         pingServer();
+        syncMaintenanceStatus();
 
         try {
             var savedPin = sessionStorage.getItem(SESSION_PIN_KEY);
             if (savedPin) {
                 currentPin = savedPin;
+                try {
+                    localStorage.setItem("gemorcafilm_dev_bypass", "1");
+                } catch (e) { }
+                window.dispatchEvent(new CustomEvent("gemorca:dev-bypass-changed"));
                 currentItems = [];
                 searchInput.value = "";
                 showView("list");
@@ -1917,7 +1986,11 @@
                     currentPin = pin;
                     try {
                         sessionStorage.setItem(SESSION_PIN_KEY, pin);
+                        localStorage.setItem("gemorcafilm_dev_bypass", "1");
+                        sessionStorage.removeItem("gemorcafilm_preview_maint");
                     } catch (e) { }
+                    window.dispatchEvent(new CustomEvent("gemorca:dev-bypass-changed"));
+                    syncMaintenanceStatus();
                     currentItems = [];
                     searchInput.value = "";
                     showView("list");
