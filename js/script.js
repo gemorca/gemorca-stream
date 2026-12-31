@@ -1169,10 +1169,12 @@ let FILMS = [];
     player.uiTimer = setTimeout(hideUi, UI_IDLE_MS);
   }
 
-  function hideUi() {
+  function hideUi(force) {
     clearTimeout(player.uiTimer);
-    if (!isMediaPlaying() || player.uiHover) return;
-    if (playerWrap.contains(document.activeElement) && document.activeElement.matches(":focus-visible")) return;
+    if (!force) {
+      if (!isMediaPlaying() || player.uiHover) return;
+      if (playerWrap.contains(document.activeElement) && document.activeElement.matches(":focus-visible")) return;
+    }
     playerWrap.classList.remove("ui-on");
   }
 
@@ -2414,7 +2416,10 @@ let FILMS = [];
 
   playerWrap.addEventListener("contextmenu", (e) => e.preventDefault());
   playerWrap.addEventListener("mousemove", showUi);
-  playerWrap.addEventListener("pointerdown", showUi);
+  playerWrap.addEventListener("pointerdown", (e) => {
+    if (player.sourceMode === "trailer" && playerSurface.contains(e.target)) return;
+    showUi();
+  });
   playerWrap.addEventListener("focusin", showUi);
   playerWrap.addEventListener("mouseleave", () => {
     player.uiHover = false;
@@ -2480,7 +2485,8 @@ let FILMS = [];
           e.clientY >= rect.top &&
           e.clientY <= rect.bottom;
         if (!inCenter) {
-          showUi();
+          if (playerWrap.classList.contains("ui-on")) hideUi(true);
+          else showUi();
           return;
         }
       }
