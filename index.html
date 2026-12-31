@@ -517,6 +517,14 @@
         <button type="button" class="admin-chip" data-filter="soon">Segera Hadir</button>
       </div>
 
+      <div class="admin-bulk-bar" id="adminBulkDeleteBar" hidden>
+        <span class="admin-bulk-bar__count" id="adminBulkSelectedCount">0 dipilih</span>
+        <div class="admin-bulk-bar__actions">
+          <button type="button" class="btn btn-ghost admin-list__btn" id="adminBulkClearBtn">Batal Pilih</button>
+          <button type="button" class="btn btn-danger admin-list__btn" id="adminBulkDeleteBtn">Hapus Terpilih</button>
+        </div>
+      </div>
+
       <div class="admin-view__body admin-view__body--list" id="adminList"></div>
 
       <div class="admin-pagination" id="adminPagination"></div>

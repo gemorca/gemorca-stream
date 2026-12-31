@@ -30,6 +30,13 @@
     var searchInput = byId("adminSearch");
     var refreshCacheBtn = byId("adminRefreshCache");
     var maintBtn = byId("adminMaintBtn");
+    var bulkDeleteBar = byId("adminBulkDeleteBar");
+    var bulkSelectedCount = byId("adminBulkSelectedCount");
+    var bulkClearBtn = byId("adminBulkClearBtn");
+    var bulkDeleteBtn = byId("adminBulkDeleteBtn");
+    var selectedRows = {};
+    var headerSelectAllEl = null;
+    var currentPageRows = [];
     var addNewBtn = byId("adminAddNew");
     var addBulkBtn = byId("adminAddBulk");
     var paginationBox = byId("adminPagination");
@@ -784,6 +791,23 @@
     function makeRow(item) {
         var name = item.judul || "(tanpa judul)";
         var tr = document.createElement("tr");
+        var isChecked = !!selectedRows[item.row];
+        if (isChecked) tr.classList.add("is-selected");
+
+        var tdCheck = el("td", "admin-list__cell-check");
+        var chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.className = "admin-list__check";
+        chk.checked = isChecked;
+        chk.setAttribute("aria-label", "Pilih " + name);
+        chk.addEventListener("change", function () {
+            if (chk.checked) selectedRows[item.row] = true;
+            else delete selectedRows[item.row];
+            tr.classList.toggle("is-selected", chk.checked);
+            syncBulkSelectUI();
+        });
+        tdCheck.appendChild(chk);
+        tr.appendChild(tdCheck);
 
         var tdThumb = el("td", "admin-list__cell-thumb");
         tdThumb.appendChild(makeThumb(item));
@@ -947,10 +971,36 @@
 
         var start = (currentPage - 1) * ITEMS_PER_PAGE;
         var paginatedItems = items.slice(start, start + ITEMS_PER_PAGE);
+        currentPageRows = paginatedItems.map(function (it) { return it.row; });
+
+        var existingSet = {};
+        currentItems.forEach(function (it) { existingSet[it.row] = true; });
+        Object.keys(selectedRows).forEach(function (r) {
+            if (!existingSet[r]) delete selectedRows[r];
+        });
 
         var table = el("table", "admin-list__table");
         var thead = document.createElement("thead");
         var headRow = document.createElement("tr");
+
+        var thCheck = document.createElement("th");
+        thCheck.scope = "col";
+        thCheck.className = "admin-list__cell-check";
+        var selectAllChk = document.createElement("input");
+        selectAllChk.type = "checkbox";
+        selectAllChk.className = "admin-list__check";
+        selectAllChk.setAttribute("aria-label", "Pilih semua film di halaman ini");
+        selectAllChk.addEventListener("change", function () {
+            currentPageRows.forEach(function (r) {
+                if (selectAllChk.checked) selectedRows[r] = true;
+                else delete selectedRows[r];
+            });
+            renderList();
+        });
+        headerSelectAllEl = selectAllChk;
+        thCheck.appendChild(selectAllChk);
+        headRow.appendChild(thCheck);
+
         [["Poster", true], ["Judul"], ["Genre"], ["Tahun"], ["Aksi", true]].forEach(function (col) {
             var th = document.createElement("th");
             th.scope = "col";
@@ -968,7 +1018,20 @@
         table.appendChild(tbody);
         listBox.appendChild(table);
 
+        syncBulkSelectUI();
         renderPagination(items.length);
+    }
+
+    function syncBulkSelectUI() {
+        var keys = Object.keys(selectedRows);
+        var totalSelected = keys.length;
+        if (bulkDeleteBar) bulkDeleteBar.hidden = totalSelected === 0;
+        if (bulkSelectedCount) bulkSelectedCount.textContent = totalSelected + " film dipilih";
+        if (headerSelectAllEl && currentPageRows.length) {
+            var pageSelected = currentPageRows.filter(function (r) { return !!selectedRows[r]; }).length;
+            headerSelectAllEl.checked = pageSelected === currentPageRows.length;
+            headerSelectAllEl.indeterminate = pageSelected > 0 && pageSelected < currentPageRows.length;
+        }
     }
 
     document.querySelectorAll(".admin-chip").forEach(function (chip) {
@@ -1107,6 +1170,57 @@
             } catch (e) { }
             loadList();
         });
+    }
+
+    function bulkDeleteSelected() {
+        var rows = Object.keys(selectedRows).map(Number).filter(function (n) { return n >= 2; });
+        if (!rows.length) return;
+        Dialog.fire({
+            icon: "warning",
+            title: "Hapus " + rows.length + " film terpilih?",
+            text: "Semua film yang dicentang akan dihapus permanen dari Google Sheet. Tindakan ini tidak bisa dibatalkan.",
+            showCancelButton: true,
+            confirmButtonText: "Ya, hapus " + rows.length + " film",
+            cancelButtonText: "Batal",
+            focusCancel: true,
+            showLoaderOnConfirm: true,
+            allowOutsideClick: function () {
+                return !(window.Swal && window.Swal.isLoading());
+            },
+            preConfirm: function () {
+                return request(null, { pin: currentPin, action: "bulkDelete", rows: rows })
+                    .then(function (data) {
+                        if (!data.ok) throw serverFail(data.error || "Gagal menghapus film terpilih.");
+                        return { deleted: data.deleted || rows.length };
+                    })
+                    .catch(function (err) {
+                        if (window.Swal && typeof window.Swal.showValidationMessage === "function") {
+                            window.Swal.showValidationMessage(errMessage(err));
+                        } else {
+                            toast("error", "Gagal menghapus", errMessage(err));
+                        }
+                    });
+            }
+        }).then(function (result) {
+            if (!result.isConfirmed || !result.value) return;
+            selectedRows = {};
+            syncBulkSelectUI();
+            toast("success", result.value.deleted + " film dihapus", "Beranda diperbarui dalam beberapa menit.");
+            try {
+                sessionStorage.removeItem("gemorcafilm_sheet_cache");
+            } catch (e) { }
+            loadList();
+        });
+    }
+
+    if (bulkClearBtn) {
+        bulkClearBtn.addEventListener("click", function () {
+            selectedRows = {};
+            renderList();
+        });
+    }
+    if (bulkDeleteBtn) {
+        bulkDeleteBtn.addEventListener("click", bulkDeleteSelected);
     }
 
     function normalizeTipe(raw) {
