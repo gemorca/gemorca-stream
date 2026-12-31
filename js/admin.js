@@ -2348,20 +2348,37 @@
     }
     if (bulkCopyPromptBtn) {
         bulkCopyPromptBtn.addEventListener("click", function () {
-            var promptText =
+            var basePrompt =
                 'Buatkan daftar film/series dalam format JSON array murni (tanpa penjelasan) dengan key: ' +
                 '"judul", "genre" (pisahkan koma, WAJIB pilih hanya dari daftar ini: ' + GENRE_OPTIONS.join(", ") + '), "tahun" (4 digit), ' +
                 '"negara" ("Indonesia" atau "Luar Negeri"), "tipe" ("film" atau "series"), "seri" (opsional), "urutan" (angka opsional), ' +
                 '"deskripsi" (sinopsis singkat bahasa Indonesia). Daftar judul:\n';
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(promptText).then(function () {
-                    toast("success", "Prompt disalin", "Tempel ke Claude lalu tambahkan daftar judul filmnya.");
-                }).catch(function () {
+            Dialog.fire({
+                title: "Salin Prompt Claude",
+                input: "textarea",
+                inputLabel: "Masukkan daftar judul film/series (satu per baris, opsional)",
+                inputPlaceholder: "Contoh:\nInception (2010)\nParasite\nBreaking Bad",
+                showCancelButton: true,
+                confirmButtonText: "Salin Prompt",
+                cancelButtonText: "Batal"
+            }).then(function (res) {
+                if (!res.isConfirmed) return;
+                var titles = (res.value || "").trim();
+                var promptText = basePrompt + titles;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(promptText).then(function () {
+                        toast(
+                            "success",
+                            "Prompt disalin",
+                            titles ? "Langsung tempel ke Claude." : "Tempel ke Claude lalu tambahkan daftar judul filmnya."
+                        );
+                    }).catch(function () {
+                        window.prompt("Salin prompt ini:", promptText);
+                    });
+                } else {
                     window.prompt("Salin prompt ini:", promptText);
-                });
-            } else {
-                window.prompt("Salin prompt ini:", promptText);
-            }
+                }
+            });
         });
     }
     if (bulkImportApply && bulkImportText) {
