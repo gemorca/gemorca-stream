@@ -893,7 +893,12 @@ let FILMS = [];
       return sortFilms(matches, state.sort);
     }
     const matches = FILMS.filter((film) => {
-      const typeOk = !state.type || film.tipe === state.type;
+      if (state.type === "soon") {
+        if (!film.segera) return false;
+      } else {
+        if (film.segera && !q) return false;
+      }
+      const typeOk = !state.type || state.type === "soon" || film.tipe === state.type;
       const genreOk =
         state.genre === ALL_GENRES || splitGenre(film.genre).includes(state.genre);
       const countryOk =
@@ -963,8 +968,72 @@ let FILMS = [];
     pagination.hidden = false;
   }
 
+  const soonSection = $("#soonSection");
+  const soonList = $("#soonList");
+  const soonViewAll = $("#soonViewAll");
+  const SOON_NOTIFY_KEY = "gemorca_soon_notify";
+
+  function readSoonNotify() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SOON_NOTIFY_KEY) || "[]");
+      return Array.isArray(raw) ? raw.map(String) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeSoonNotify(ids) {
+    try {
+      localStorage.setItem(SOON_NOTIFY_KEY, JSON.stringify(ids));
+    } catch (e) { }
+  }
+
+  function renderSoonSection() {
+    if (!soonSection || !soonList) return;
+    const soonFilms = FILMS.filter((f) => f.segera);
+    const show =
+      soonFilms.length > 0 &&
+      state.type !== "soon" &&
+      state.genre !== FAVORITE_GENRE &&
+      !state.query.trim();
+    soonSection.hidden = !show;
+    if (!show) {
+      soonList.replaceChildren();
+      return;
+    }
+    soonList.replaceChildren(...soonFilms.map(createCard));
+  }
+
+  function checkReleasedSoonFilms() {
+    const watched = readSoonNotify();
+    if (!watched.length || !FILMS.length) return;
+    const released = [];
+    const remaining = [];
+    watched.forEach((id) => {
+      const film = FILMS.find((f) => String(f.id) === id);
+      if (film && !film.segera) released.push(film);
+      else remaining.push(id);
+    });
+    if (!released.length) return;
+    writeSoonNotify(remaining);
+    const names = released.slice(0, 2).map((f) => f.judul).join(", ");
+    const extra = released.length > 2 ? " +" + (released.length - 2) + " lainnya" : "";
+    if (window.Swal) {
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "info",
+        title: names + extra + " sudah rilis!",
+        showConfirmButton: false,
+        timer: 4500,
+        background: "#171a20",
+        color: "#f3f4f6"
+      });
+    }
+  }
+
   function renderGrid() {
-    const films = getFilteredFilms().sort((a, b) => Number(!!b.segera) - Number(!!a.segera));
+    const films = getFilteredFilms();
     const total = films.length;
     const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
     if (state.page > totalPages) state.page = totalPages;
@@ -993,10 +1062,15 @@ let FILMS = [];
       setText(emptyText, "Coba kata kunci lain atau pilih genre berbeda.");
     }
     if (resetButton) resetButton.hidden = noData;
-    const hasSeries = FILMS.some((f) => f.tipe === "series");
-    const hasFilm = FILMS.some((f) => f.tipe === "film");
-    if (typeBox) typeBox.hidden = !(hasSeries && hasFilm);
-    if (typeSelect) typeSelect.value = state.type;
+    const hasSeries = FILMS.some((f) => !f.segera && f.tipe === "series");
+    const hasFilm = FILMS.some((f) => !f.segera && f.tipe === "film");
+    const hasSoon = FILMS.some((f) => f.segera);
+    if (typeBox) typeBox.hidden = !((hasSeries && hasFilm) || hasSoon);
+    if (typeSelect) {
+      const soonOpt = typeSelect.querySelector('option[value="soon"]');
+      if (soonOpt) soonOpt.hidden = !hasSoon;
+      typeSelect.value = state.type;
+    }
     if (navFilm) navFilm.setAttribute("aria-pressed", String(state.type === "film"));
     if (navSeries) navSeries.setAttribute("aria-pressed", String(state.type === "series"));
     if (countryBox) countryBox.hidden = !FILMS.some((f) => !!f.negara);
@@ -1006,6 +1080,7 @@ let FILMS = [];
     if (state.genre === FAVORITE_GENRE) sectionTitle.textContent = "\u2665 Favorit Saya";
     else if (q) sectionTitle.textContent = "Hasil untuk \u201C" + q + "\u201D";
     else if (state.genre !== ALL_GENRES) sectionTitle.textContent = state.genre;
+    else if (state.type === "soon") sectionTitle.textContent = "Segera Hadir";
     else if (state.type === "series") sectionTitle.textContent = "Semua Series";
     else if (state.type === "film") sectionTitle.textContent = "Semua Film";
     else sectionTitle.textContent = hasSeries ? "Semua Katalog" : "Semua Film";
@@ -1017,6 +1092,7 @@ let FILMS = [];
       resultCount.textContent = total + " tayangan";
     }
     renderHistory();
+    renderSoonSection();
   }
 
   function resetFilter() {
@@ -1833,6 +1909,111 @@ let FILMS = [];
     e.preventDefault();
   }
 
+  const soonModal = $("#soonModal");
+  const soonModalClose = $("#soonModalClose");
+  const soonModalPoster = $("#soonModalPoster");
+  const soonModalTitle = $("#soonModalTitle");
+  const soonModalMeta = $("#soonModalMeta");
+  const soonModalDesc = $("#soonModalDesc");
+  const soonFavBtn = $("#soonFavBtn");
+  let activeSoonFilm = null;
+  let soonModalTimer = null;
+
+  function syncSoonFavBtn() {
+    if (!soonFavBtn || !activeSoonFilm) return;
+    const fav = isFavorite(activeSoonFilm.id);
+    soonFavBtn.textContent = fav ? "Sudah di Favorit (Ingatkan Aktif)" : "Ingatkan Saya (Favorit)";
+    soonFavBtn.classList.toggle("btn-glass", fav);
+    soonFavBtn.classList.toggle("btn-primary", !fav);
+  }
+
+  function openSoonModal(film) {
+    if (!soonModal || !film) return;
+    activeSoonFilm = film;
+    if (soonModalTimer) {
+      clearTimeout(soonModalTimer);
+      soonModalTimer = null;
+    }
+    soonModal.classList.remove("is-closing");
+    if (soonModalPoster) {
+      if (film.posterUrl) {
+        soonModalPoster.src = film.posterUrl;
+        soonModalPoster.alt = "Poster " + film.judul;
+        soonModalPoster.hidden = false;
+      } else {
+        soonModalPoster.hidden = true;
+      }
+    }
+    if (soonModalTitle) soonModalTitle.textContent = film.judul;
+    if (soonModalMeta) {
+      const parts = [
+        film.tahun,
+        film.tipe === "series" ? "Series" : "Film",
+        film.negara,
+        film.genre
+      ].filter(Boolean);
+      soonModalMeta.textContent = parts.join(" \u2022 ");
+    }
+    if (soonModalDesc) {
+      soonModalDesc.textContent = film.deskripsi || "Sinopsis belum tersedia.";
+    }
+    syncSoonFavBtn();
+    soonModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (soonModalClose) soonModalClose.focus();
+  }
+
+  function closeSoonModal() {
+    if (!soonModal || soonModal.hidden) return;
+    soonModal.classList.add("is-closing");
+    if (modal.hidden && (!devModal || devModal.hidden)) document.body.style.overflow = "";
+    soonModalTimer = setTimeout(() => {
+      soonModal.hidden = true;
+      soonModal.classList.remove("is-closing");
+      soonModalTimer = null;
+      activeSoonFilm = null;
+    }, 180);
+  }
+
+  if (soonModal) {
+    if (soonModalClose) soonModalClose.addEventListener("click", closeSoonModal);
+    soonModal.addEventListener("click", (e) => {
+      if (e.target.hasAttribute("data-soon-close")) closeSoonModal();
+    });
+    if (soonFavBtn) {
+      soonFavBtn.addEventListener("click", () => {
+        if (!activeSoonFilm) return;
+        const id = String(activeSoonFilm.id);
+        toggleFavorite(id);
+        const nowFav = isFavorite(id);
+        let notify = readSoonNotify();
+        notify = nowFav
+          ? (notify.includes(id) ? notify : notify.concat(id))
+          : notify.filter((x) => x !== id);
+        writeSoonNotify(notify);
+        syncSoonFavBtn();
+      });
+    }
+  }
+
+  if (soonViewAll) {
+    soonViewAll.addEventListener("click", () => {
+      state.type = "soon";
+      state.page = 1;
+      renderGrid();
+      scrollToCatalog();
+    });
+  }
+
+  if (soonList) {
+    soonList.addEventListener("click", (e) => {
+      const card = e.target.closest(".card");
+      if (!card) return;
+      const film = findFilm(card.closest(".card-wrap").dataset.id);
+      if (film) openSoonModal(film);
+    });
+  }
+
   grid.addEventListener("click", (e) => {
     const favBtn = e.target.closest(".card-fav");
     if (favBtn) {
@@ -1842,7 +2023,9 @@ let FILMS = [];
     const card = e.target.closest(".card");
     if (!card) return;
     const film = findFilm(card.closest(".card-wrap").dataset.id);
-    if (film && !film.segera) openModal(film);
+    if (!film) return;
+    if (film.segera) openSoonModal(film);
+    else openModal(film);
   });
 
   function shareFilm(film) {
@@ -2106,6 +2289,10 @@ let FILMS = [];
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (soonModal && !soonModal.hidden) {
+        closeSoonModal();
+        return;
+      }
       if (devModal && !devModal.hidden) {
         closeDevModal();
         return;
@@ -2936,6 +3123,7 @@ let FILMS = [];
     renderHero();
     renderChips();
     renderGrid();
+    checkReleasedSoonFilms();
     applyHashRoute();
     loadViews();
   }

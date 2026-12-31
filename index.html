@@ -21,7 +21,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=56">
+  <link rel="stylesheet" href="css/style.css?v=57">
 </head>
 
 <body>
@@ -123,6 +123,14 @@
           <ul class="history-list" id="historyList"></ul>
         </div>
 
+        <div class="soon-section" id="soonSection" hidden>
+          <div class="history-head">
+            <h2 class="history-title">Segera Hadir</h2>
+            <button type="button" class="history-clear" id="soonViewAll">Lihat semua</button>
+          </div>
+          <div class="soon-list" id="soonList"></div>
+        </div>
+
         <div class="section-head">
           <h2 id="sectionTitle">Semua Film</h2>
           <div class="section-tools">
@@ -133,6 +141,7 @@
                 <option value="">Semua</option>
                 <option value="film">Film</option>
                 <option value="series">Series</option>
+                <option value="soon">Segera Hadir</option>
               </select>
             </label>
             <label class="sort" id="countryBox" hidden>
@@ -226,6 +235,23 @@
           </a>
         </li>
       </ul>
+    </div>
+  </div>
+
+  <div class="modal soon-modal" id="soonModal" role="dialog" aria-modal="true" aria-labelledby="soonModalTitle" hidden>
+    <div class="modal-backdrop" data-soon-close></div>
+    <div class="soon-modal__box">
+      <button type="button" class="dev-modal__close" id="soonModalClose" aria-label="Tutup info film">&times;</button>
+      <div class="soon-modal__head">
+        <img class="soon-modal__poster" id="soonModalPoster" src="" alt="" hidden>
+        <div class="soon-modal__info">
+          <span class="soon-modal__badge">Segera Hadir</span>
+          <h3 class="soon-modal__title" id="soonModalTitle"></h3>
+          <p class="soon-modal__meta" id="soonModalMeta"></p>
+        </div>
+      </div>
+      <p class="soon-modal__desc" id="soonModalDesc"></p>
+      <button type="button" class="btn btn-primary soon-modal__fav" id="soonFavBtn">Ingatkan Saya (Favorit)</button>
     </div>
   </div>
 
@@ -424,7 +450,7 @@
   </button>
 
   <script src="js/config.js?v=1"></script>
-  <script src="js/script.js?v=42"></script>
+  <script src="js/script.js?v=43"></script>
 
   <div class="admin-modal" id="adminModal" hidden>
   <div class="admin-modal__backdrop" data-admin-close></div>
