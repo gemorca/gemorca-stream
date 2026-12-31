@@ -1342,8 +1342,26 @@ let FILMS = [];
     return document.fullscreenElement || document.webkitFullscreenElement || null;
   }
 
+  function lockLandscapeOrientation() {
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === "function") {
+        const res = screen.orientation.lock("landscape");
+        if (res && typeof res.catch === "function") res.catch(() => { });
+      }
+    } catch (e) { }
+  }
+
+  function unlockOrientation() {
+    try {
+      if (screen.orientation && typeof screen.orientation.unlock === "function") {
+        screen.orientation.unlock();
+      }
+    } catch (e) { }
+  }
+
   function exitFullscreen() {
     if (!fullscreenElement() || !exitFullscreenFn) return;
+    unlockOrientation();
     const result = exitFullscreenFn.call(document);
     if (result && typeof result.catch === "function") result.catch(() => { });
   }
@@ -1355,7 +1373,11 @@ let FILMS = [];
       return;
     }
     const result = requestFullscreenFn.call(playerWrap);
-    if (result && typeof result.catch === "function") result.catch(() => { });
+    if (result && typeof result.then === "function") {
+      result.then(() => lockLandscapeOrientation()).catch(() => { });
+    } else {
+      lockLandscapeOrientation();
+    }
   }
 
   function loadYouTubeApi() {
@@ -2442,10 +2464,26 @@ let FILMS = [];
     lastSurfaceTap = { time: now, side: side };
   });
 
-  playerSurface.addEventListener("click", () => {
+  playerSurface.addEventListener("click", (e) => {
     if (suppressNextClick) {
       suppressNextClick = false;
       return;
+    }
+    if (player.sourceMode === "trailer" && e.detail > 0) {
+      const icon = playerSurface.querySelector(".surface-icon");
+      if (icon) {
+        const rect = icon.getBoundingClientRect();
+        const inCenter =
+          rect.width > 0 &&
+          e.clientX >= rect.left &&
+          e.clientX <= rect.right &&
+          e.clientY >= rect.top &&
+          e.clientY <= rect.bottom;
+        if (!inCenter) {
+          showUi();
+          return;
+        }
+      }
     }
     togglePlay();
   });
@@ -2503,7 +2541,10 @@ let FILMS = [];
   volumeBar.addEventListener("input", () => setVolume(Number(volumeBar.value)));
 
   const syncFullscreenClass = () => {
-    playerWrap.classList.toggle("is-fullscreen", fullscreenElement() === playerWrap);
+    const isFs = fullscreenElement() === playerWrap;
+    playerWrap.classList.toggle("is-fullscreen", isFs);
+    if (isFs) lockLandscapeOrientation();
+    else unlockOrientation();
     requestAnimationFrame(() => syncMovieboxScale());
   };
   document.addEventListener("fullscreenchange", syncFullscreenClass);
