@@ -1830,7 +1830,7 @@ textarea {
   height: 36px;
 }
 
-.player-wrap.is-paused .surface-icon {
+.player-wrap.is-paused.ui-on .surface-icon {
   opacity: 1;
   transform: none;
 }

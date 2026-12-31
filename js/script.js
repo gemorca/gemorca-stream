@@ -1171,7 +1171,9 @@ let FILMS = [];
 
   function hideUi(force) {
     clearTimeout(player.uiTimer);
-    if (!force) {
+    if (force) {
+      player.uiHover = false;
+    } else {
       if (!isMediaPlaying() || player.uiHover) return;
       if (playerWrap.contains(document.activeElement) && document.activeElement.matches(":focus-visible")) return;
     }
@@ -2414,13 +2416,22 @@ let FILMS = [];
     }
   }
 
+  let lastTouchTime = 0;
+
   playerWrap.addEventListener("contextmenu", (e) => e.preventDefault());
-  playerWrap.addEventListener("mousemove", showUi);
+  playerWrap.addEventListener("mousemove", () => {
+    if (Date.now() - lastTouchTime < 600) return;
+    showUi();
+  });
   playerWrap.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch") lastTouchTime = Date.now();
     if (player.sourceMode === "trailer" && playerSurface.contains(e.target)) return;
     showUi();
   });
-  playerWrap.addEventListener("focusin", showUi);
+  playerWrap.addEventListener("focusin", (e) => {
+    if (player.sourceMode === "trailer" && playerSurface.contains(e.target)) return;
+    showUi();
+  });
   playerWrap.addEventListener("mouseleave", () => {
     player.uiHover = false;
     hideUi();
