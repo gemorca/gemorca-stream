@@ -1,6 +1,6 @@
 const CFG = window.GEMORCA_CONFIG || {};
 const SPREADSHEET_ID = CFG.SPREADSHEET_ID || "";
-const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv`;
+const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&headers=1`;
 let FILMS = [];
 
 (function () {
@@ -110,7 +110,7 @@ let FILMS = [];
   }, CFG.MOVIEBOX_CROP_SERIES || {});
   const HLS_CDN_URL = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
   const SPEED_RATES = [1, 1.25, 1.5, 2, 0.75];
-  const SHEET_CACHE_KEY = "gemorcafilm_sheet_cache";
+  const SHEET_CACHE_KEY = "gemorcafilm_sheet_cache_v2";
   const SHEET_CACHE_TTL_MS = 5 * 60 * 1000;
   const STATS_URL = CFG.GAS_URL || "";
   const VIEWS_CACHE_KEY = "gemorcafilm_views_cache";
@@ -2794,9 +2794,6 @@ let FILMS = [];
     list.sort((a, b) => {
       if (a.urutan && b.urutan && a.urutan !== b.urutan) return a.urutan - b.urutan;
       if (a.urutan !== b.urutan) return a.urutan ? -1 : 1;
-      const ya = parseInt(String(a.tahun || "").trim(), 10) || 9999;
-      const yb = parseInt(String(b.tahun || "").trim(), 10) || 9999;
-      if (ya !== yb) return ya - yb;
       return a.id - b.id;
     });
 
@@ -2818,9 +2815,6 @@ let FILMS = [];
     entries.sort((a, b) => {
       if (a.partNum !== b.partNum) return a.partNum - b.partNum;
       if (a.film.urutan !== b.film.urutan) return a.film.urutan ? -1 : 1;
-      const ya = parseInt(String(a.film.tahun || "").trim(), 10) || 9999;
-      const yb = parseInt(String(b.film.tahun || "").trim(), 10) || 9999;
-      if (ya !== yb) return ya - yb;
       return a.film.id - b.film.id;
     });
     return entries;
