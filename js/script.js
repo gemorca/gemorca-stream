@@ -137,7 +137,7 @@ let FILMS = [];
   const NEXT_ICON =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
 
-  const state = { query: "", genre: ALL_GENRES, type: "", country: "", sort: "newest", page: 1, loadFailed: false };
+  const state = { query: "", genre: ALL_GENRES, type: "", country: "", sort: "random", page: 1, loadFailed: false };
 
   function normalizeTipe(raw) {
     const v = String(raw || "").trim().toLowerCase();
@@ -2608,8 +2608,22 @@ let FILMS = [];
     return Number.isFinite(y) ? y : -Infinity;
   }
 
+  function assignRandomOrder(films) {
+    const order = films.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = order[i];
+      order[i] = order[j];
+      order[j] = tmp;
+    }
+    films.forEach((film, i) => {
+      film._rand = order[i];
+    });
+  }
+
   function compareFilms(mode) {
     return (a, b) => {
+      if (mode === "random") return (a._rand || 0) - (b._rand || 0);
       if (mode === "az") return titleCollator.compare(a.judul, b.judul) || a.id - b.id;
       if (mode === "popular") {
         const diff = viewsOf(b) - viewsOf(a);
@@ -2656,6 +2670,7 @@ let FILMS = [];
     opt.value = "popular";
     opt.textContent = "Terpopuler";
     sortSelect.insertBefore(opt, sortSelect.firstChild);
+    sortSelect.value = state.sort;
   }
 
   async function loadViews() {
@@ -3177,6 +3192,7 @@ let FILMS = [];
           writeSheetCache(films);
         }
         FILMS = sortFilms(films, "newest");
+        assignRandomOrder(FILMS);
       } catch (err) {
         state.loadFailed = true;
         console.warn("Gagal memuat Google Sheet.", err);
