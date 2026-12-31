@@ -2096,9 +2096,7 @@ let FILMS = [];
   });
 
   function shareFilm(film) {
-    const url = new URL(window.location.href);
-    url.hash = "film-" + encodeURIComponent(film.id);
-    const shareUrl = url.toString();
+    const shareUrl = window.location.origin + "/film/" + encodeURIComponent(film.id);
     const shareData = {
       title: film.judul,
       text: "Tonton \"" + film.judul + "\" di Gemorca Stream",
