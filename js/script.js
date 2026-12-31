@@ -1838,6 +1838,9 @@ let FILMS = [];
     if (!film) return;
     const targetUrl = nextMode === "trailer" ? film.trailerUrl : film.videoEmbedUrl;
     if (!targetUrl || player.sourceMode === nextMode) return;
+    if (fullscreenElement() === playerWrap) {
+      exitFullscreen();
+    }
     teardownPlayer();
     player.film = film;
     player.sourceMode = nextMode;
@@ -2503,6 +2506,7 @@ let FILMS = [];
 
   const syncFullscreenClass = () => {
     playerWrap.classList.toggle("is-fullscreen", fullscreenElement() === playerWrap);
+    requestAnimationFrame(() => syncMovieboxScale());
   };
   document.addEventListener("fullscreenchange", syncFullscreenClass);
   document.addEventListener("webkitfullscreenchange", syncFullscreenClass);
