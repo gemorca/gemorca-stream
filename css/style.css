@@ -1641,6 +1641,37 @@ textarea {
   gap: 0.5rem;
 }
 
+.modal-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 16, 20, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.modal-mode-btn {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.36rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.modal-mode-btn:hover {
+  color: #fff;
+}
+
+.modal-mode-btn.is-active {
+  background: var(--accent, #e50914);
+  color: #fff;
+}
+
 .modal-close,
 .modal-fav,
 .modal-share {
@@ -3596,6 +3627,13 @@ textarea {
   overflow-y: auto;
 }
 
+.soon-modal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.soon-modal__trailer,
 .soon-modal__fav {
   width: 100%;
   justify-content: center;

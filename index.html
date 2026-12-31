@@ -248,7 +248,10 @@
         </div>
       </div>
       <p class="soon-modal__desc" id="soonModalDesc"></p>
-      <button type="button" class="btn btn-primary soon-modal__fav" id="soonFavBtn">Ingatkan Saya (Favorit)</button>
+      <div class="soon-modal__actions">
+        <button type="button" class="btn btn-glass soon-modal__trailer" id="soonTrailerBtn" hidden>Tonton Trailer</button>
+        <button type="button" class="btn btn-primary soon-modal__fav" id="soonFavBtn">Ingatkan Saya (Favorit)</button>
+      </div>
     </div>
   </div>
 
@@ -259,6 +262,10 @@
         <div class="modal-bar">
           <h3 id="modalTitle"></h3>
           <div class="modal-bar__actions">
+            <div class="modal-mode-switch" id="modalModeSwitch" role="group" aria-label="Pilih sumber tontonan" hidden>
+              <button type="button" class="modal-mode-btn" id="modeTrailerBtn" data-mode="trailer">Trailer</button>
+              <button type="button" class="modal-mode-btn is-active" id="modeFilmBtn" data-mode="film">Film</button>
+            </div>
             <button type="button" class="modal-fav" id="modalFav" aria-label="Tambah ke favorit" aria-pressed="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                 stroke-linejoin="round" aria-hidden="true">
@@ -592,6 +599,14 @@
               <button type="button" class="btn btn-ghost" id="adminMovieboxBtn">Cari di Moviebox</button>
             </div>
             <span class="admin-hint">Tautan https dari YouTube atau Google Drive. Opsional jika status "Segera Hadir".</span>
+          </div>
+          <div class="admin-field admin-field--full">
+            <label for="adminTrailer">URL Trailer (Opsional)</label>
+            <div class="admin-tmdb-bar">
+              <input type="url" id="adminTrailer" inputmode="url" placeholder="https://www.youtube.com/watch?v=...">
+              <button type="button" class="btn btn-ghost admin-paste-btn" id="adminTrailerPasteBtn" title="Tempel URL Trailer dari clipboard">Tempel</button>
+            </div>
+            <span class="admin-hint">Otomatis terisi dari TMDB jika tersedia.</span>
           </div>
           <div class="admin-field admin-field--full">
             <label for="adminDeskripsi">Deskripsi / Sinopsis</label>

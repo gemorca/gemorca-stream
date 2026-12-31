@@ -57,6 +57,8 @@
     var cancelBtn = byId("adminCancel");
     var videoInput = byId("adminVideo");
     var videoPasteBtn = byId("adminVideoPasteBtn");
+    var trailerInput = byId("adminTrailer");
+    var trailerPasteBtn = byId("adminTrailerPasteBtn");
     var movieboxBtn = byId("adminMovieboxBtn");
     var judulInput = byId("adminJudul");
     var genreInput = byId("adminGenre");
@@ -1116,6 +1118,7 @@
         var rawTipe = tipeInput ? normalizeTipe(tipeInput.value) : "film";
         return {
             video: videoInput.value.trim(),
+            trailer: trailerInput ? trailerInput.value.trim() : "",
             judul: judulInput.value.trim(),
             genre: genreInput.value.trim(),
             tahun: tahunInput.value.trim(),
@@ -1170,6 +1173,7 @@
             data.urutan ||
             data.poster ||
             data.video ||
+            data.trailer ||
             data.deskripsi ||
             data.status === "segera"
         );
@@ -1218,6 +1222,7 @@
     function applySingleFormValues(data) {
         if (!data) return;
         videoInput.value = data.video || "";
+        if (trailerInput) trailerInput.value = data.trailer || "";
         judulInput.value = data.judul || "";
         setGenreChecklistValues(genreListBox, genreInput, data.genre || "");
         tahunInput.value = data.tahun || "";
@@ -1364,6 +1369,7 @@
             formTitle.textContent = "Ubah Film";
             rowInput.value = item.row;
             videoInput.value = item.video || "";
+            if (trailerInput) trailerInput.value = item.trailer || "";
             judulInput.value = item.judul || "";
             setGenreChecklistValues(genreListBox, genreInput, item.genre);
             tahunInput.value = item.tahun || "";
@@ -1523,13 +1529,14 @@
             urutan: row.querySelector("[data-field='urutan']").value.trim(),
             poster: row.querySelector("[data-field='poster']").value.trim(),
             video: row.querySelector("[data-field='video']").value.trim(),
+            trailer: (row.querySelector("[data-field='trailer']") && row.querySelector("[data-field='trailer']").value.trim()) || "",
             deskripsi: row.querySelector("[data-field='deskripsi']").value.trim(),
             status: row.querySelector("[data-field='status']").value === "segera" ? "segera" : ""
         };
     }
 
     function isBulkRowEmpty(values) {
-        return !values.judul && !values.genre && !values.tahun && !values.negara && !values.seri && !values.urutan && !values.poster && !values.video && !values.deskripsi;
+        return !values.judul && !values.genre && !values.tahun && !values.negara && !values.seri && !values.urutan && !values.poster && !values.video && !values.trailer && !values.deskripsi;
     }
 
     function isBulkDirty() {
@@ -1612,6 +1619,7 @@
         });
         videoWrap.append(fVideo.ctrl, fVideoPasteBtn);
         fVideo.wrap.appendChild(videoWrap);
+        var fTrailer = makeBulkField("URL Trailer (Opsional)", "input", "url", { "data-field": "trailer", inputmode: "url", placeholder: "https://www.youtube.com/watch?v=...", full: true });
         var fStatus = makeBulkField("Status", "select", "", { "data-field": "status" });
         fStatus.ctrl.append(el("option", "", "Tayang"), el("option", "", "Segera Hadir"));
         fStatus.ctrl.options[0].value = "";
@@ -1637,6 +1645,7 @@
             fUrutan.ctrl.value = initial.urutan !== undefined && initial.urutan !== null ? String(initial.urutan) : "";
             fPoster.ctrl.value = initial.poster || "";
             fVideo.ctrl.value = initial.video || "";
+            fTrailer.ctrl.value = initial.trailer || "";
             fDesk.ctrl.value = initial.deskripsi || "";
             fStatus.ctrl.value = initial.status === "segera" ? "segera" : "";
             if (isValidVideo(fVideo.ctrl.value)) {
@@ -1645,7 +1654,7 @@
             }
         }
 
-        grid.append(fJudul.wrap, bulkGenreWrap, fTahun.wrap, fNegara.wrap, fTipe.wrap, fSeri.wrap, fUrutan.wrap, fPoster.wrap, fVideo.wrap, fStatus.wrap, fDesk.wrap);
+        grid.append(fJudul.wrap, bulkGenreWrap, fTahun.wrap, fNegara.wrap, fTipe.wrap, fSeri.wrap, fUrutan.wrap, fPoster.wrap, fVideo.wrap, fTrailer.wrap, fStatus.wrap, fDesk.wrap);
         var bulkPicker = el("div", "admin-poster-picker admin-field--full");
         bulkPicker.hidden = true;
         var bulkPickerLabel = el("span", "admin-hint", "Pilih poster TMDB (Original):");
@@ -1760,6 +1769,7 @@
         renderPosterPicker(item.posters || [], item.poster || "");
         if (item.deskripsi && !deskripsiInput.value.trim()) deskripsiInput.value = item.deskripsi;
         if (item.seri && !seriInput.value.trim()) seriInput.value = item.seri;
+        if (trailerInput && item.trailer && !trailerInput.value.trim()) trailerInput.value = item.trailer;
         if (tmdbResults) {
             tmdbResults.textContent = "";
             tmdbResults.hidden = true;
@@ -1857,6 +1867,7 @@
         }
         setIfEmpty("deskripsi", item.deskripsi);
         setIfEmpty("seri", item.seri);
+        setIfEmpty("trailer", item.trailer);
         var posterEl = card.querySelector("[data-field='poster']");
         if (posterEl && item.poster) posterEl.value = item.poster;
 
@@ -2487,6 +2498,11 @@
     if (videoPasteBtn) {
         videoPasteBtn.addEventListener("click", function () {
             pasteToInput(videoInput);
+        });
+    }
+    if (trailerPasteBtn && trailerInput) {
+        trailerPasteBtn.addEventListener("click", function () {
+            pasteToInput(trailerInput);
         });
     }
 

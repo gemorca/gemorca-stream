@@ -47,6 +47,9 @@ let FILMS = [];
   const modalClose = $("#modalClose");
   const modalFav = $("#modalFav");
   const modalShare = $("#modalShare");
+  const modalModeSwitch = $("#modalModeSwitch");
+  const modeTrailerBtn = $("#modeTrailerBtn");
+  const modeFilmBtn = $("#modeFilmBtn");
   const modalMeta = $("#modalMeta");
   const modalDesc = $("#modalDesc");
   const playerWrap = $("#playerWrap");
@@ -145,6 +148,7 @@ let FILMS = [];
     video: null,
     hls: null,
     mode: "",
+    sourceMode: "film",
     rate: 1,
     lastSavedAt: 0,
     session: 0,
@@ -384,7 +388,7 @@ let FILMS = [];
   }
 
   function recordHistory(film, progress, duration, silent) {
-    if (!film || film.segera) return;
+    if (!film || film.segera || (player.film === film && player.sourceMode === "trailer" && silent)) return;
     const key = historyKeyOf(film);
     if (!key) return;
     const list = readHistory();
@@ -563,6 +567,7 @@ let FILMS = [];
     const col = (names) => head.findIndex((h) => names.includes(h));
     const idx = {
       video: col(["video", "link", "url", "videourl", "videoembedurl"]),
+      trailer: col(["trailer", "trailerurl"]),
       judul: col(["judul", "title"]),
       genre: col(["genre"]),
       tahun: col(["tahun", "year"]),
@@ -599,6 +604,7 @@ let FILMS = [];
           urutan: Number.isFinite(rawOrder) && rawOrder > 0 ? rawOrder : 0,
           posterUrl: poster || (ytId ? "https://img.youtube.com/vi/" + ytId + "/hqdefault.jpg" : ""),
           videoEmbedUrl: video,
+          trailerUrl: val(row, "trailer"),
           segera: segera,
           deskripsi: val(row, "deskripsi")
         };
@@ -1510,8 +1516,8 @@ let FILMS = [];
     }
   }
 
-  async function startDirectVideo(film, session) {
-    const src = String(film.videoEmbedUrl || "").trim();
+  async function startDirectVideo(film, session, sourceUrl) {
+    const src = String(sourceUrl || film.videoEmbedUrl || "").trim();
     player.mode = "video";
     controls.hidden = false;
     playerSurface.hidden = false;
@@ -1629,18 +1635,19 @@ let FILMS = [];
     window.addEventListener("resize", syncMovieboxScale);
   }
 
-  function startFallback(film) {
-    const src = buildEmbedUrl(film.videoEmbedUrl);
+  function startFallback(film, sourceUrl) {
+    const rawUrl = sourceUrl || film.videoEmbedUrl;
+    const src = buildEmbedUrl(rawUrl);
     if (!src) {
       showPlayerError("Link video tidak valid. Periksa kolom video di Google Sheet.");
       return;
     }
 
     player.mode = "iframe";
-    const isDrive = isDriveUrl(film.videoEmbedUrl);
-    const isMoviebox = isMovieboxUrl(film.videoEmbedUrl);
+    const isDrive = isDriveUrl(rawUrl);
+    const isMoviebox = isMovieboxUrl(rawUrl);
     if (isDrive && isMobileDevice()) {
-      showDriveRedirect(film.videoEmbedUrl);
+      showDriveRedirect(rawUrl);
       return;
     }
 
@@ -1798,7 +1805,47 @@ let FILMS = [];
 
   let modalCloseTimer = null;
 
-  function openModal(film) {
+  function syncModalModeSwitch(film, activeMode) {
+    if (!modalModeSwitch) return;
+    const hasTrailer = !!(film && film.trailerUrl);
+    const hasFilm = !!(film && !film.segera && film.videoEmbedUrl);
+    modalModeSwitch.hidden = !(hasTrailer && hasFilm);
+    if (modeTrailerBtn) {
+      modeTrailerBtn.classList.toggle("is-active", activeMode === "trailer");
+      modeTrailerBtn.setAttribute("aria-pressed", activeMode === "trailer" ? "true" : "false");
+    }
+    if (modeFilmBtn) {
+      modeFilmBtn.classList.toggle("is-active", activeMode === "film");
+      modeFilmBtn.setAttribute("aria-pressed", activeMode === "film" ? "true" : "false");
+    }
+  }
+
+  function playSourceUrl(film, rawUrl) {
+    const videoId = youtubeId(rawUrl);
+    if (videoId) {
+      controls.hidden = false;
+      setCoverImage(film);
+      startYouTube(film, videoId, player.session);
+    } else if (isDirectVideoUrl(rawUrl)) {
+      startDirectVideo(film, player.session, rawUrl);
+    } else {
+      startFallback(film, rawUrl);
+    }
+  }
+
+  function switchModalSource(nextMode) {
+    const film = player.film;
+    if (!film) return;
+    const targetUrl = nextMode === "trailer" ? film.trailerUrl : film.videoEmbedUrl;
+    if (!targetUrl || player.sourceMode === nextMode) return;
+    teardownPlayer();
+    player.film = film;
+    player.sourceMode = nextMode;
+    syncModalModeSwitch(film, nextMode);
+    playSourceUrl(film, targetUrl);
+  }
+
+  function openModal(film, options) {
     if (modalCloseTimer) {
       clearTimeout(modalCloseTimer);
       modalCloseTimer = null;
@@ -1807,8 +1854,13 @@ let FILMS = [];
     if (modal.hidden) lastFocused = document.activeElement;
     teardownPlayer();
     player.film = film;
-    trackView(film);
-    recordHistory(film);
+    const wantTrailer = !!(options && options.mode === "trailer" && film.trailerUrl) || !!(film.segera && film.trailerUrl);
+    const activeMode = wantTrailer ? "trailer" : "film";
+    player.sourceMode = activeMode;
+    if (!film.segera) {
+      trackView(film);
+      recordHistory(film);
+    }
 
     $("#modalTitle").textContent = film.judul;
     modalDesc.textContent = film.deskripsi || "";
@@ -1832,21 +1884,21 @@ let FILMS = [];
     document.body.classList.add("no-scroll");
 
     const targetHash = "#film-" + encodeURIComponent(film.id);
-    if (window.location.hash !== targetHash) {
+    if (!film.segera && window.location.hash !== targetHash) {
       history.pushState({ filmId: film.id }, "", targetHash);
     }
 
-    const videoId = youtubeId(film.videoEmbedUrl);
-    if (videoId) {
-      controls.hidden = false;
-      setCoverImage(film);
-      startYouTube(film, videoId, player.session);
-    } else if (isDirectVideoUrl(film.videoEmbedUrl)) {
-      startDirectVideo(film, player.session);
-    } else {
-      startFallback(film);
-    }
+    syncModalModeSwitch(film, activeMode);
+    const initialUrl = activeMode === "trailer" ? film.trailerUrl : film.videoEmbedUrl;
+    playSourceUrl(film, initialUrl);
     modalClose.focus();
+  }
+
+  if (modeTrailerBtn) {
+    modeTrailerBtn.addEventListener("click", () => switchModalSource("trailer"));
+  }
+  if (modeFilmBtn) {
+    modeFilmBtn.addEventListener("click", () => switchModalSource("film"));
   }
 
   function closeModal() {
@@ -1916,6 +1968,7 @@ let FILMS = [];
   const soonModalMeta = $("#soonModalMeta");
   const soonModalDesc = $("#soonModalDesc");
   const soonFavBtn = $("#soonFavBtn");
+  const soonTrailerBtn = $("#soonTrailerBtn");
   let activeSoonFilm = null;
   let soonModalTimer = null;
 
@@ -1957,6 +2010,9 @@ let FILMS = [];
     if (soonModalDesc) {
       soonModalDesc.textContent = film.deskripsi || "Sinopsis belum tersedia.";
     }
+    if (soonTrailerBtn) {
+      soonTrailerBtn.hidden = !film.trailerUrl;
+    }
     syncSoonFavBtn();
     soonModal.hidden = false;
     document.body.style.overflow = "hidden";
@@ -1980,6 +2036,14 @@ let FILMS = [];
     soonModal.addEventListener("click", (e) => {
       if (e.target.hasAttribute("data-soon-close")) closeSoonModal();
     });
+    if (soonTrailerBtn) {
+      soonTrailerBtn.addEventListener("click", () => {
+        const film = activeSoonFilm;
+        if (!film || !film.trailerUrl) return;
+        closeSoonModal();
+        openModal(film, { mode: "trailer" });
+      });
+    }
     if (soonFavBtn) {
       soonFavBtn.addEventListener("click", () => {
         if (!activeSoonFilm) return;

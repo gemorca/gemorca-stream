@@ -1,7 +1,7 @@
 window.GEMORCA_CONFIG = {
   SPREADSHEET_ID: "11VogAqU5M_KMquCA3gpnIyHAt--_icOGRaWmKm-dUK4",
   GAS_URL:
-    "https://script.google.com/macros/s/AKfycbwLVGkhyTiBUWSZ4I5Btexcm3dTCv258q__e-fyV-dqwCbYjeGeMlnfdKRGwDWBQQ1tww/exec",
+    "https://script.google.com/macros/s/AKfycbyJkXjvkM95PIwxNwL8qIAUBTu98kTlckAEFGiWDryfTz0zbkK1VTWpBpM6t113bGx7/exec",
   MOVIEBOX_CROP: {
     VIRTUAL_WIDTH: 486,
     VIRTUAL_HEIGHT: 656,

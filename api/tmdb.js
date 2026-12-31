@@ -51,7 +51,23 @@ async function tmdbFetch(path, params, auth) {
     return res.json();
 }
 
-function mapDetailToFilm(detail, type, fallbackOverview, fallbackTitle, images) {
+function pickTrailerUrl(videosData) {
+    const list = videosData && Array.isArray(videosData.results) ? videosData.results : [];
+    const yt = list.filter((v) => v && v.site === "YouTube" && v.key);
+    if (!yt.length) return "";
+    const langRank = (lang) => (lang === "id" ? 0 : lang === "en" ? 1 : 2);
+    const typeRank = (t) => (t === "Trailer" ? 0 : t === "Teaser" ? 1 : 2);
+    yt.sort((a, b) => {
+        const td = typeRank(a.type) - typeRank(b.type);
+        if (td !== 0) return td;
+        const od = (b.official ? 1 : 0) - (a.official ? 1 : 0);
+        if (od !== 0) return od;
+        return langRank(a.iso_639_1) - langRank(b.iso_639_1);
+    });
+    return "https://www.youtube.com/watch?v=" + yt[0].key;
+}
+
+function mapDetailToFilm(detail, type, fallbackOverview, fallbackTitle, images, videos) {
     const rawJudul = extractTitle(detail, type);
     const judul = (fallbackTitle && needsEnglishTitle(rawJudul, detail.original_language))
         ? fallbackTitle
@@ -111,15 +127,17 @@ function mapDetailToFilm(detail, type, fallbackOverview, fallbackTitle, images) 
         negara: isIndo ? "Indonesia" : "Luar Negeri",
         poster,
         posters,
+        trailer: pickTrailerUrl(videos),
         deskripsi,
         seri: type === "tv" ? judul : ""
     };
 }
 
 async function fetchDetailWithFallback(type, id, auth) {
-    const [detail, images] = await Promise.all([
+    const [detail, images, videos] = await Promise.all([
         tmdbFetch("/" + type + "/" + id, { language: "id-ID" }, auth),
-        tmdbFetch("/" + type + "/" + id + "/images", {}, auth).catch(() => null)
+        tmdbFetch("/" + type + "/" + id + "/images", {}, auth).catch(() => null),
+        tmdbFetch("/" + type + "/" + id + "/videos", {}, auth).catch(() => null)
     ]);
     let fallbackOverview = "";
     let fallbackTitle = "";
@@ -131,7 +149,7 @@ async function fetchDetailWithFallback(type, id, auth) {
             fallbackTitle = extractTitle(en, type);
         } catch (e) { }
     }
-    return mapDetailToFilm(detail, type, fallbackOverview, fallbackTitle, images);
+    return mapDetailToFilm(detail, type, fallbackOverview, fallbackTitle, images, videos);
 }
 
 export default async function handler(req, res) {
