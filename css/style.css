@@ -3068,7 +3068,7 @@ textarea {
     grid-template-columns: 3rem minmax(0, 1fr) auto;
     grid-template-rows: auto 1fr auto;
     grid-template-areas:
-      "thumb title title"
+      "thumb title check"
       "thumb genre year"
       "actions actions actions";
     column-gap: 0.75rem;
@@ -3085,6 +3085,19 @@ textarea {
     min-width: 0;
     padding: 0;
     border: 0;
+  }
+
+  .admin-list__cell-check {
+    grid-area: check;
+    align-self: start;
+    justify-self: end;
+    width: auto;
+    padding-top: 0.15rem;
+  }
+
+  .admin-list__check {
+    width: 18px;
+    height: 18px;
   }
 
   .admin-list__cell-thumb {
@@ -4643,6 +4656,7 @@ body.is-maintenance .mobile-nav {
 
 .admin-bulk-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
