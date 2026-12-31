@@ -1608,9 +1608,16 @@ let FILMS = [];
     if (isMoviebox) {
       playerHost.appendChild(buildMovieboxOverlay());
       if (mbFormatLabel) {
-        mbFormatLabel.textContent = film.tipe === "series" ? "Episode & Format" : "Ganti Format";
+        mbFormatLabel.textContent = film.tipe === "series" ? "Episode & MP4" : "HD & Sub (MP4)";
       }
-      if (mbFormatBar) mbFormatBar.hidden = false;
+      if (mbFormatBar) {
+        mbFormatBar.hidden = false;
+        let seenFormatHint = false;
+        try {
+          seenFormatHint = localStorage.getItem("gemorca_mb_format_seen") === "1";
+        } catch (e) { }
+        mbFormatBar.classList.toggle("is-hint-active", !seenFormatHint);
+      }
     }
   }
 
@@ -2116,6 +2123,10 @@ let FILMS = [];
 
   if (mbFormatToggle) {
     mbFormatToggle.addEventListener("click", () => {
+      if (mbFormatBar) mbFormatBar.classList.remove("is-hint-active");
+      try {
+        localStorage.setItem("gemorca_mb_format_seen", "1");
+      } catch (e) { }
       const isOpen = playerWrap.classList.toggle("is-mb-format-open");
       mbFormatToggle.setAttribute("aria-expanded", String(isOpen));
       const modalBox = modal ? modal.querySelector(".modal-box") : null;

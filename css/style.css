@@ -3706,16 +3706,34 @@ textarea {
   height: calc(var(--mb-open-h, 568px) * var(--mb-scale, 0.925926));
 }
 
-/* Bar tips + tombol toggle "Ganti Format" menyatu dengan background modal nonton (#101114) */
+/* Bar tips + tombol toggle "HD & Sub (MP4)" menyatu namun lebih menonjol dengan aksen lembut */
 .mb-format-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   flex-shrink: 0;
-  padding: 0.55rem 1.25rem;
-  background: var(--modal-surface);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0.6rem 1.25rem;
+  background: rgba(56, 168, 255, 0.08);
+  border-top: 1px solid rgba(56, 168, 255, 0.16);
+  border-bottom: 1px solid rgba(56, 168, 255, 0.16);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.mb-format-bar.is-hint-active .mb-format-toggle {
+  border-color: var(--accent-strong);
+  color: var(--text);
+  box-shadow: 0 0 0 0 var(--accent-glow);
+  animation: mb-hint-pulse 1.8s ease-in-out 3;
+}
+
+@keyframes mb-hint-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--accent-glow);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(56, 168, 255, 0);
+  }
 }
 
 .mb-format-bar[hidden] {
