@@ -21,7 +21,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=52">
+  <link rel="stylesheet" href="css/style.css?v=53">
 </head>
 
 <body>
@@ -76,6 +76,10 @@
         <button type="button" class="search-clear" id="searchClear" aria-label="Hapus pencarian" hidden>&times;</button>
         <ul class="search-suggest" id="searchSuggest" role="listbox" hidden></ul>
       </div>
+
+      <button type="button" class="header-dev-btn" id="devContactBtn" aria-label="Kontak Developer" title="Kontak Developer">
+        <img class="header-dev-btn__photo" src="assets/img/developer.jpg" width="28" height="28" alt="">
+      </button>
     </div>
   </header>
 
@@ -178,39 +182,52 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>© <span id="year"></span> Gemorca Stream. All right reserved.</p>
-      <div class="footer-dev">
-        <img class="footer-dev__photo" src="assets/img/developer.jpg" width="32" height="32" loading="lazy"
-          alt="Foto Mohammad Agill">
-        <span class="footer-dev__text">Dibuat oleh Mohammad Agill</span>
-        <ul class="footer-links" aria-label="Media sosial developer">
-          <li>
-            <a class="footer-link" href="https://www.instagram.com/mohammadagill" target="_blank" rel="noopener noreferrer" aria-label="Instagram Mohammad Agill">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
-              </svg>
-            </a>
-          </li>
-          <li>
-            <a class="footer-link" href="https://t.me/gemorcaa" target="_blank" rel="noopener noreferrer" aria-label="Telegram Gemorca">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <path d="M21.5 4L2.5 11.3l6.2 2.2L11 20l3.3-3.9 4.9 3.6L21.5 4z" /><path d="M8.7 13.5L21.5 4" />
-              </svg>
-            </a>
-          </li>
-          <li>
-            <a class="footer-link" href="https://github.com/agill05" target="_blank" rel="noopener noreferrer" aria-label="GitHub agill05">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
-              </svg>
-            </a>
-          </li>
-        </ul>
-      </div>
     </div>
   </footer>
+
+  <div class="modal dev-modal" id="devModal" role="dialog" aria-modal="true" aria-labelledby="devModalTitle" hidden>
+    <div class="modal-backdrop" data-dev-close></div>
+    <div class="dev-modal__box">
+      <button type="button" class="dev-modal__close" id="devModalClose" aria-label="Tutup kontak developer">&times;</button>
+      <div class="dev-modal__head">
+        <img class="dev-modal__photo" src="assets/img/developer.jpg" width="64" height="64" loading="lazy" alt="Foto Mohammad Agill">
+        <div>
+          <h3 class="dev-modal__name" id="devModalTitle">Mohammad Agill</h3>
+          <p class="dev-modal__role">Developer · Gemorca Stream</p>
+        </div>
+      </div>
+      <p class="dev-modal__desc">Ada link error, bug, atau mau request film? Hubungi developer melalui kontak di bawah.</p>
+      <ul class="dev-modal__links" aria-label="Kontak dan media sosial developer">
+        <li>
+          <a class="dev-modal__link" href="https://t.me/gemorcaa" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21.5 4L2.5 11.3l6.2 2.2L11 20l3.3-3.9 4.9 3.6L21.5 4z" /><path d="M8.7 13.5L21.5 4" />
+            </svg>
+            <span>Telegram</span>
+            <small>@gemorcaa</small>
+          </a>
+        </li>
+        <li>
+          <a class="dev-modal__link" href="https://www.instagram.com/mohammadagill" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
+            </svg>
+            <span>Instagram</span>
+            <small>@mohammadagill</small>
+          </a>
+        </li>
+        <li>
+          <a class="dev-modal__link" href="https://github.com/agill05" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+            </svg>
+            <span>GitHub</span>
+            <small>@agill05</small>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
 
   <div class="modal" id="playerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
     <div class="modal-backdrop" data-close></div>
@@ -407,7 +424,7 @@
   </button>
 
   <script src="js/config.js?v=1"></script>
-  <script src="js/script.js?v=39"></script>
+  <script src="js/script.js?v=40"></script>
 
   <div class="admin-modal" id="adminModal" hidden>
   <div class="admin-modal__backdrop" data-admin-close></div>

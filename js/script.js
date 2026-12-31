@@ -2063,13 +2063,55 @@ let FILMS = [];
     });
   });
 
+  const devContactBtn = $("#devContactBtn");
+  const devModal = $("#devModal");
+  const devModalClose = $("#devModalClose");
+  let devModalTimer = null;
+
+  function openDevModal() {
+    if (!devModal) return;
+    if (devModalTimer) {
+      clearTimeout(devModalTimer);
+      devModalTimer = null;
+    }
+    devModal.classList.remove("is-closing");
+    devModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (devModalClose) devModalClose.focus();
+  }
+
+  function closeDevModal() {
+    if (!devModal || devModal.hidden) return;
+    devModal.classList.add("is-closing");
+    if (modal.hidden) document.body.style.overflow = "";
+    devModalTimer = setTimeout(() => {
+      devModal.hidden = true;
+      devModal.classList.remove("is-closing");
+      devModalTimer = null;
+      if (devContactBtn) devContactBtn.focus();
+    }, 180);
+  }
+
+  if (devContactBtn && devModal) {
+    devContactBtn.addEventListener("click", openDevModal);
+    if (devModalClose) devModalClose.addEventListener("click", closeDevModal);
+    devModal.addEventListener("click", (e) => {
+      if (e.target.hasAttribute("data-dev-close")) closeDevModal();
+    });
+  }
+
   modalClose.addEventListener("click", closeModal);
   modal.addEventListener("click", (e) => {
     if (e.target.hasAttribute("data-close")) closeModal();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
-    else onPlayerKey(e);
+    if (e.key === "Escape") {
+      if (devModal && !devModal.hidden) {
+        closeDevModal();
+        return;
+      }
+      closeModal();
+    } else onPlayerKey(e);
   });
 
   if (mbFormatToggle) {
