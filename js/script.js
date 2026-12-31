@@ -1739,7 +1739,6 @@ let FILMS = [];
     } else if (st === YT_PAUSED) {
       setPlaying(false);
       playerWrap.classList.add("is-paused");
-      setCover("idle");
       showUi();
       saveCurrentProgress(true);
     } else if (st === YT_ENDED) {

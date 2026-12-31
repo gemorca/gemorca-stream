@@ -3668,8 +3668,14 @@ textarea {
   --yt-strip: 0px;
 }
 
+.player-host.is-yt {
+  overflow: hidden;
+}
+
 .player-host.is-yt iframe {
   pointer-events: none;
+  top: -64px;
+  height: calc(100% + 128px);
 }
 
 .player-wrap .modal-bar,
