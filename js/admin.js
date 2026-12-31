@@ -1815,9 +1815,6 @@
         }
     }
 
-    /**
-     * Buka pencarian Moviebox di tab baru berdasarkan judul film.
-     */
     function openMovieboxSearch(judul) {
         var query = String(judul || "").trim();
         if (!query) {
@@ -1891,9 +1888,6 @@
         toast("success", "Data TMDB diterapkan", item.judul || "Berhasil diisi.");
     }
 
-    /**
-     * Render daftar kartu hasil TMDB beserta poster ke elemen list target.
-     */
     function appendTmdbResultItems(listEl, results, onPick) {
         results.forEach(function (r) {
             var li = document.createElement("li");
@@ -2306,8 +2300,6 @@
         }
     });
 
-    // Akses admin di dalam PWA / aplikasi standalone (tanpa address bar):
-    // 1. Ketuk 5x logo header
     var headerLogo = document.querySelector(".site-header .logo");
     if (headerLogo) {
         var logoTapCount = 0;
@@ -2326,7 +2318,6 @@
         });
     }
 
-    // 2. Tahan 800ms pada tombol Beranda di navigasi bawah mobile
     var mobileHomeBtn = document.querySelector('#mobileNav [data-mnav="home"]');
     if (mobileHomeBtn) {
         var holdTimer = null;
@@ -2353,7 +2344,6 @@
         }, true);
     }
 
-    // 3. Ketik /adm di kolom pencarian utama
     var mainSearch = byId("searchInput");
     if (mainSearch) {
         mainSearch.addEventListener("input", function () {

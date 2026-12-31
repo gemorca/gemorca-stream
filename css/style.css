@@ -1232,7 +1232,6 @@ textarea {
   --skel-bg: linear-gradient(100deg, var(--surface) 30%, var(--surface-2) 50%, var(--surface) 70%);
 }
 
-/* Heights match real text lines (title 0.95rem x 1.3, meta 0.8rem x 1.5) to avoid layout shift. */
 .skel-line {
   display: block;
   box-sizing: content-box;
@@ -3807,13 +3806,11 @@ textarea {
 
   .player-wrap.is-moviebox .player {
     aspect-ratio: auto;
-    /* Tinggi default player Moviebox (video + baris kontrol, tepat di atas Refresh-Next) */
     height: calc(var(--mb-player-h, 241px) * var(--mb-scale, 0.925926));
     min-height: 0;
   }
 }
 
-/* Izinkan scroll modal di Desktop saat panel Ganti Format dibuka agar video tetap utuh & deskripsi tidak menciut */
 .modal-box.has-mb-format-open {
   overflow-y: auto;
 }
@@ -3823,53 +3820,40 @@ textarea {
   overflow-y: visible;
 }
 
-/* Skala acuan virtual 486px dipertahankan untuk Mobile & Desktop agar layout sumber selalu 1 kolom (ada baris Format/Switch) & koordinat presisi */
 .player-wrap.is-moviebox .player {
   aspect-ratio: auto;
-  /* Tinggi tertutup: menampilkan video + kontrol player saja (y_doc 88px..329px = 241px) */
   height: calc(var(--mb-player-h, 241px) * var(--mb-scale, 0.925926));
   min-height: 0;
 }
 
 .player-wrap.is-moviebox .player-host iframe {
-  /* Crop bagian atas: memotong header Colony/Download App (56px) + bar ikon Report (32px) = -88px */
   top: calc(var(--mb-crop-top, 88px) * var(--mb-scale, 0.925926) * -1);
   left: 0;
-  /* Lebar acuan virtual 486px */
   width: var(--mb-vwidth, 486px);
-  /* Tinggi virtual iframe: cukup untuk memuat baris Format & popup Video format (DASH/MP4) di bagian bawah */
   height: var(--mb-vheight, 656px);
   transform: scale(var(--mb-scale, 0.925926));
   transform-origin: top left;
 }
 
-/* Overlay solid penutup baris aksi tengah (Refresh-Next), judul iframe, metadata sumber, & ikon pesawat kertas */
 .mb-middle-overlay {
   position: absolute;
   left: 0;
   right: 0;
   z-index: 4;
   pointer-events: auto;
-  /* Sama persis dengan warna background sumber Moviebox (#101114) & modal nonton */
   background: var(--modal-surface);
   cursor: default;
 }
 
-/* Posisi default overlay (Mobile tertutup & Mobile terbuka): tepat di bawah baris kontrol video */
 .player-wrap.is-moviebox .mb-middle-overlay {
-  /* Mulai tepat di bawah bar kontrol hitam (241px) sehingga tombol fullscreen di atasnya bebas diklik & ikon Refresh tidak mengintip */
   top: calc(var(--mb-player-h, 241px) * var(--mb-scale, 0.925926));
-  /* Tinggi penutup area Refresh-Next s.d. judul film & pesawat kertas (113px -> berakhir di 354px, tepat di atas baris Format & popup Video format) */
   height: calc(var(--mb-overlay-h, 113px) * var(--mb-scale, 0.925926));
 }
 
-/* Saat Ganti Format dibuka (Mobile & Desktop): perluas tinggi player ke bawah tanpa menggeser/memotong video di atas */
 .player-wrap.is-moviebox.is-mb-format-open .player {
-  /* 656px (tinggi iframe) - 88px (crop atas) = 568px agar video tetap utuh + baris Format & popup Video format (DASH/MP4) tampil penuh */
   height: calc(var(--mb-open-h, 568px) * var(--mb-scale, 0.925926));
 }
 
-/* Bar tips + tombol toggle "Ganti Format" menonjol dengan aksen biru lembut */
 .mb-format-bar {
   display: flex;
   align-items: center;
@@ -4548,7 +4532,6 @@ body.is-maintenance .mobile-nav {
   font-variant-numeric: tabular-nums;
 }
 
-/* Mode Maintenance + Mode Developer */
 .maintenance-overlay {
   position: fixed;
   inset: 0;
