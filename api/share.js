@@ -57,7 +57,11 @@ function youtubeId(raw) {
         const u = new URL(s);
         const host = u.hostname.replace(/^www\./, "").toLowerCase();
         if (host === "youtu.be") return u.pathname.slice(1).split("/")[0] || "";
-        if (host === "youtube.com" || host === "youtube-nocookie.com" || host === "m.youtube.com") {
+        if (
+            host === "youtube.com" ||
+            host === "youtube-nocookie.com" ||
+            host === "m.youtube.com"
+        ) {
             if (u.searchParams.get("v")) return u.searchParams.get("v");
             const m = u.pathname.match(/^\/(embed|shorts|live)\/([^/?]+)/);
             if (m) return m[2];
@@ -69,7 +73,6 @@ function youtubeId(raw) {
 function optimizeOgImage(url) {
     const s = String(url || "").trim();
     if (!s) return "";
-    // WhatsApp membatasi ukuran og:image; turunkan TMDB original ke w780 agar cepat termuat.
     if (s.includes("image.tmdb.org/t/p/original/")) {
         return s.replace("/t/p/original/", "/t/p/w780/");
     }
@@ -77,10 +80,16 @@ function optimizeOgImage(url) {
 }
 
 export default async function handler(req, res) {
-    const rawId = Array.isArray(req.query && req.query.id) ? req.query.id[0] : (req.query && req.query.id);
+    const rawId = Array.isArray(req.query && req.query.id)
+        ? req.query.id[0]
+        : req.query && req.query.id;
     const idNum = Number(rawId);
-    const proto = (req.headers["x-forwarded-proto"] || "https").split(",")[0].trim();
-    const host = (req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+    const proto = (req.headers["x-forwarded-proto"] || "https")
+        .split(",")[0]
+        .trim();
+    const host = (req.headers["x-forwarded-host"] || req.headers.host || "")
+        .split(",")[0]
+        .trim();
     const origin = host ? `${proto}://${host}` : "";
 
     let title = "Gemorca Stream";
@@ -97,7 +106,11 @@ export default async function handler(req, res) {
                 const csvText = await resp.text();
                 const rows = parseCsv(csvText);
                 if (rows.length >= 2) {
-                    const head = rows[0].map((h) => String(h || "").trim().toLowerCase());
+                    const head = rows[0].map((h) =>
+                        String(h || "")
+                            .trim()
+                            .toLowerCase(),
+                    );
                     const col = (names) => head.findIndex((h) => names.includes(h));
                     const idx = {
                         judul: col(["judul", "title"]),
@@ -105,11 +118,12 @@ export default async function handler(req, res) {
                         poster: col(["poster", "posterurl"]),
                         video: col(["video", "link", "url", "videourl", "videoembedurl"]),
                         deskripsi: col(["deskripsi", "sinopsis"]),
-                        status: col(["status"])
+                        status: col(["status"]),
                     };
                     const row = rows[idNum];
                     if (row) {
-                        const val = (k) => (idx[k] >= 0 ? String(row[idx[k]] || "").trim() : "");
+                        const val = (k) =>
+                            idx[k] >= 0 ? String(row[idx[k]] || "").trim() : "";
                         const judul = val("judul");
                         const tahun = val("tahun");
                         const poster = val("poster");
@@ -118,15 +132,21 @@ export default async function handler(req, res) {
                         const segera = val("status").toLowerCase() === "segera";
 
                         if (judul) {
-                            title = judul + (tahun ? ` (${tahun})` : "") + " — Gemorca Stream";
+                            title =
+                                judul + (tahun ? ` (${tahun})` : "") + " — Gemorca Stream";
                         }
                         if (deskripsi) {
-                            description = deskripsi.length > 200 ? deskripsi.slice(0, 197) + "..." : deskripsi;
+                            description =
+                                deskripsi.length > 200
+                                    ? deskripsi.slice(0, 197) + "..."
+                                    : deskripsi;
                         } else if (judul) {
                             description = `Tonton "${judul}" di Gemorca Stream.`;
                         }
                         const yt = youtubeId(video);
-                        const resolvedPoster = poster || (yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : "");
+                        const resolvedPoster =
+                            poster ||
+                            (yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : "");
                         if (resolvedPoster) {
                             image = optimizeOgImage(resolvedPoster);
                         }
@@ -139,7 +159,9 @@ export default async function handler(req, res) {
         } catch (e) { }
     }
 
-    const shareUrl = origin ? `${origin}/film/${encodeURIComponent(String(rawId || ""))}` : "";
+    const shareUrl = origin
+        ? `${origin}/film/${encodeURIComponent(String(rawId || ""))}`
+        : "";
     const targetUrl = origin ? `${origin}${targetPath}` : targetPath;
 
     const html = `<!doctype html>
