@@ -2669,7 +2669,8 @@ let FILMS = [];
     const opt = document.createElement("option");
     opt.value = "popular";
     opt.textContent = "Terpopuler";
-    sortSelect.insertBefore(opt, sortSelect.firstChild);
+    const newestOpt = sortSelect.querySelector('option[value="newest"]');
+    sortSelect.insertBefore(opt, newestOpt || null);
     sortSelect.value = state.sort;
   }
 
