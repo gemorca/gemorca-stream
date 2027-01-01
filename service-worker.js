@@ -1,10 +1,10 @@
-const CACHE_NAME = "gemorca-stream-v73";
+const CACHE_NAME = "gemorca-stream-v74";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./css/style.css?v=67",
-  "./js/config.js?v=4",
-  "./js/script.js?v=57",
+  "./css/style.css?v=68",
+  "./js/config.js?v=5",
+  "./js/script.js?v=58",
   "./manifest.json",
   "./assets/img/icon-192.png",
   "./assets/img/icon-512.png"
