@@ -1,7 +1,7 @@
 window.GEMORCA_CONFIG = {
   SPREADSHEET_ID: "11VogAqU5M_KMquCA3gpnIyHAt--_icOGRaWmKm-dUK4",
   GAS_URL:
-    "https://script.google.com/macros/s/AKfycbwTIlT9vQ9mTqpMgVGZg4DxHtl-UFO2nYVf7iHGWIhK7z3ZiZfnUYgd_sWzdKfpP7OBtA/exec",
+    "https://script.google.com/macros/s/AKfycbwV_t8wVOc7JzETsPT4hW255e2C9RWoTjDtd8WW-y5cPQkaWnJZvfjT-L0g9Ck_QsZAdg/exec",
   APP_DOWNLOADS: {
     ANDROID_APK_URL: "https://github.com/gemorca/gemorca-stream/releases/download/v1.0.0/Gemorca.Stream.apk",
     WINDOWS_EXE_URL: "https://github.com/gemorca/gemorca-stream/releases/download/v1.0.0/Gemorca.Stream.Setup.exe"

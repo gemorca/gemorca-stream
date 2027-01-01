@@ -2578,7 +2578,7 @@
             var basePrompt =
                 'Buatkan daftar film/series dalam format JSON array murni (tanpa penjelasan) dengan key: ' +
                 '"judul", "genre" (pisahkan koma, WAJIB pilih hanya dari daftar ini: ' + GENRE_OPTIONS.join(", ") + '), "tahun" (4 digit), ' +
-                '"negara" ("Indonesia" atau "Luar Negeri"), "tipe" ("film" atau "series"), "seri" (opsional), "urutan" (angka opsional), ' +
+                '"negara" (nama negara asal dalam bahasa Indonesia, misal: "Indonesia", "Korea Selatan", "Amerika Serikat", "Thailand", "Jepang", "India", "China", "Inggris"), "tipe" ("film" atau "series"), "seri" (opsional), "urutan" (angka opsional), ' +
                 '"deskripsi" (sinopsis singkat bahasa Indonesia). Daftar judul:\n';
             Dialog.fire({
                 title: "Salin Prompt Claude",
