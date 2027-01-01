@@ -1472,8 +1472,10 @@ let FILMS = [];
       "is-external",
       "is-moviebox",
       "is-mb-compact",
-      "is-mb-format-open"
+      "is-mb-format-open",
+      "is-iframe-fs-mask"
     );
+    clearTimeout(fsMaskTimer);
     playerWrap.style.removeProperty("--mb-scale");
     ["--mb-vwidth", "--mb-vheight", "--mb-crop-top", "--mb-player-h", "--mb-overlay-h", "--mb-open-h"].forEach((p) => {
       playerWrap.style.removeProperty(p);
@@ -2561,11 +2563,29 @@ let FILMS = [];
 
   volumeBar.addEventListener("input", () => setVolume(Number(volumeBar.value)));
 
+  let fsMaskTimer = null;
+
   const syncFullscreenClass = () => {
-    const isFs = fullscreenElement() === playerWrap;
+    const fsEl = fullscreenElement();
+    const isFs = fsEl === playerWrap;
+    const isIframeFs = !!(fsEl && fsEl.tagName === "IFRAME" && playerHost.contains(fsEl));
+
     playerWrap.classList.toggle("is-fullscreen", isFs);
-    if (isFs) lockLandscapeOrientation();
+    if (isFs || isIframeFs) lockLandscapeOrientation();
     else unlockOrientation();
+
+    if (isIframeFs) {
+      clearTimeout(fsMaskTimer);
+      playerWrap.classList.add("is-iframe-fs-mask");
+    } else if (playerWrap.classList.contains("is-iframe-fs-mask")) {
+      clearTimeout(fsMaskTimer);
+      syncMovieboxScale();
+      fsMaskTimer = setTimeout(() => {
+        syncMovieboxScale();
+        playerWrap.classList.remove("is-iframe-fs-mask");
+      }, 450);
+    }
+
     requestAnimationFrame(() => syncMovieboxScale());
   };
   document.addEventListener("fullscreenchange", syncFullscreenClass);
