@@ -654,11 +654,8 @@
           </div>
           <div class="admin-field admin-field--full">
             <label for="adminNegara">Negara</label>
-            <select id="adminNegara">
-              <option value="">Pilih negara (opsional)</option>
-              <option value="Indonesia">Indonesia</option>
-              <option value="Luar Negeri">Luar Negeri</option>
-            </select>
+            <input type="text" id="adminNegara" list="adminNegaraList" placeholder="Indonesia, Korea Selatan, ..." autocomplete="off">
+            <datalist id="adminNegaraList"></datalist>
           </div>
           <div class="admin-field admin-field--full">
             <label for="adminTipe">Tipe</label>

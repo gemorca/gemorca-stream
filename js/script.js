@@ -3270,6 +3270,46 @@ let FILMS = [];
     });
   }
 
+  function renderCountryOptions() {
+    if (!countrySelect) return;
+    const seen = new Map();
+    FILMS.forEach((f) => {
+      const raw = String(f.negara || "").trim();
+      if (!raw) return;
+      const key = raw.toLowerCase();
+      if (!seen.has(key)) seen.set(key, raw);
+    });
+    const list = Array.from(seen.values()).sort((a, b) => {
+      const la = a.toLowerCase();
+      const lb = b.toLowerCase();
+      if (la === "indonesia" && lb !== "indonesia") return -1;
+      if (lb === "indonesia" && la !== "indonesia") return 1;
+      if (la === "luar negeri" && lb !== "luar negeri") return 1;
+      if (lb === "luar negeri" && la !== "luar negeri") return -1;
+      return titleCollator.compare(a, b);
+    });
+    const prev = state.country;
+    countrySelect.replaceChildren();
+    const allOpt = document.createElement("option");
+    allOpt.value = "";
+    allOpt.textContent = "Semua";
+    countrySelect.appendChild(allOpt);
+    list.forEach((name) => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      countrySelect.appendChild(opt);
+    });
+    if (prev && list.some((n) => n.toLowerCase() === prev.toLowerCase())) {
+      const match = list.find((n) => n.toLowerCase() === prev.toLowerCase());
+      countrySelect.value = match;
+      state.country = match;
+    } else {
+      countrySelect.value = "";
+      state.country = "";
+    }
+  }
+
   function syncHeaderHeight() {
     document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
   }
@@ -3548,6 +3588,7 @@ let FILMS = [];
 
     renderHero();
     renderChips();
+    renderCountryOptions();
     renderGrid();
     checkReleasedSoonFilms();
     applyHashRoute();

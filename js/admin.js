@@ -84,6 +84,7 @@
     var seriInput = byId("adminSeri");
     var urutanInput = byId("adminUrutan");
     var seriDatalist = byId("adminSeriList");
+    var negaraDatalist = byId("adminNegaraList");
     var posterInput = byId("adminPoster");
     var deskripsiInput = byId("adminDeskripsi");
     var statusInput = byId("adminStatus");
@@ -1538,7 +1539,30 @@
         });
     }
 
+    function refreshNegaraDatalist() {
+        if (!negaraDatalist) return;
+        var defaults = ["Indonesia", "Korea Selatan", "Amerika Serikat", "Thailand", "Jepang", "India", "China", "Inggris", "Malaysia", "Luar Negeri"];
+        var seen = {};
+        var list = [];
+        defaults.concat(currentItems.map(function (it) { return it.negara; })).forEach(function (val) {
+            var s = String(val || "").trim();
+            if (!s) return;
+            var key = s.toLowerCase();
+            if (!seen[key]) {
+                seen[key] = true;
+                list.push(s);
+            }
+        });
+        negaraDatalist.textContent = "";
+        list.forEach(function (s) {
+            var opt = document.createElement("option");
+            opt.value = s;
+            negaraDatalist.appendChild(opt);
+        });
+    }
+
     function refreshSeriDatalist() {
+        refreshNegaraDatalist();
         if (!seriDatalist) return;
         seriDatalist.textContent = "";
         collectKnownSeries().forEach(function (s) {
@@ -1796,11 +1820,7 @@
         renderGenreChecklist(bulkGenreBox, bulkGenreHidden, true);
         bulkGenreWrap.append(bulkGenreBox, bulkGenreHidden);
         var fTahun = makeBulkField("Tahun", "input", "number", { "data-field": "tahun", inputmode: "numeric", min: String(MIN_YEAR), step: "1", placeholder: "2025" });
-        var fNegara = makeBulkField("Negara", "select", "", { "data-field": "negara" });
-        fNegara.ctrl.append(el("option", "", "Pilih negara (opsional)"), el("option", "", "Indonesia"), el("option", "", "Luar Negeri"));
-        fNegara.ctrl.options[0].value = "";
-        fNegara.ctrl.options[1].value = "Indonesia";
-        fNegara.ctrl.options[2].value = "Luar Negeri";
+        var fNegara = makeBulkField("Negara", "input", "text", { "data-field": "negara", list: "adminNegaraList", placeholder: "Indonesia, Korea Selatan, ..." });
         var fTipe = makeBulkField("Tipe", "select", "", { "data-field": "tipe" });
         fTipe.ctrl.append(el("option", "", "Film"), el("option", "", "Series"));
         fTipe.ctrl.options[0].value = "film";
