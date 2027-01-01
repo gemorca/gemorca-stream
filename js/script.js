@@ -3341,12 +3341,25 @@ let FILMS = [];
 
   const splashEl = $("#splashScreen");
   const splashBarFill = $("#splashBarFill");
+  const splashStatus = $("#splashStatus");
+  const SPLASH_MESSAGES = [
+    "Siapkan camilan, layar segera menyala...",
+    "Lampu diredupkan, film segera dimulai...",
+    "Kursi terbaik sudah siap...",
+    "Menghubungkan ke proyektor...",
+    "Menyiapkan maraton tontonan...",
+    "Memasuki ruang nonton..."
+  ];
   let splashDismissed = !splashEl || splashEl.hidden;
   let splashRaf = 0;
   let splashProgress = 0;
   let splashFinishing = false;
   let splashFinishStart = 0;
   let splashFinishFrom = 0;
+
+  if (!splashDismissed && splashStatus) {
+    splashStatus.textContent = SPLASH_MESSAGES[Math.floor(Math.random() * SPLASH_MESSAGES.length)];
+  }
 
   function setSplashScale(val) {
     splashProgress = val;
