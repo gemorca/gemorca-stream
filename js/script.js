@@ -72,6 +72,7 @@ let FILMS = [];
   const volumeBar = $("#volumeBar");
   const btnSpeed = $("#btnSpeed");
   const btnFullscreen = $("#btnFullscreen");
+  const extFullscreenBtn = $("#extFullscreenBtn");
   const historySection = $("#historySection");
   const historyList = $("#historyList");
   const historyClear = $("#historyClear");
@@ -1482,6 +1483,7 @@ let FILMS = [];
     if (modalBox) modalBox.classList.remove("has-mb-format-open");
     if (mbFormatBar) mbFormatBar.hidden = true;
     if (mbFormatToggle) mbFormatToggle.setAttribute("aria-expanded", "false");
+    if (extFullscreenBtn) extFullscreenBtn.hidden = true;
     playerError.hidden = true;
     playerError.textContent = "";
     playerCover.hidden = true;
@@ -1691,12 +1693,16 @@ let FILMS = [];
     };
     player.graceTimer = setTimeout(hideLoader, IFRAME_LOAD_TIMEOUT_MS);
 
+    const blockIframeFullscreen = isMoviebox && isStandalone();
     const iframe = document.createElement("iframe");
     iframe.title = "Pemutar video: " + film.judul;
-    iframe.allowFullscreen = true;
-    iframe.setAttribute("allowfullscreen", "");
-    iframe.allow =
-      "accelerometer *; autoplay *; clipboard-write *; encrypted-media *; gyroscope *; picture-in-picture *; fullscreen *";
+    if (!blockIframeFullscreen) {
+      iframe.allowFullscreen = true;
+      iframe.setAttribute("allowfullscreen", "");
+    }
+    iframe.allow = blockIframeFullscreen
+      ? "accelerometer *; autoplay *; clipboard-write *; encrypted-media *; gyroscope *; picture-in-picture *"
+      : "accelerometer *; autoplay *; clipboard-write *; encrypted-media *; gyroscope *; picture-in-picture *; fullscreen *";
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
     iframe.addEventListener("load", hideLoader, { once: true });
     if (!isDrive) {
@@ -1705,6 +1711,9 @@ let FILMS = [];
         playerWrap.classList.add("is-moviebox");
         iframe.scrolling = "no";
         syncMovieboxScale();
+        if (blockIframeFullscreen && extFullscreenBtn && requestFullscreenFn) {
+          extFullscreenBtn.hidden = false;
+        }
       }
       iframe.sandbox = "allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock";
     }
@@ -2527,6 +2536,9 @@ let FILMS = [];
   if (btnSpeed) btnSpeed.addEventListener("click", cyclePlaybackSpeed);
   btnFullscreen.addEventListener("click", toggleFullscreen);
   btnFullscreen.hidden = !requestFullscreenFn;
+  if (extFullscreenBtn) {
+    extFullscreenBtn.addEventListener("click", toggleFullscreen);
+  }
   if (historyClear) historyClear.addEventListener("click", clearHistory);
 
   coverButton.addEventListener("click", () => {

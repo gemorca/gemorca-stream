@@ -1677,6 +1677,7 @@ textarea {
 }
 
 .modal-close,
+.modal-fs,
 .modal-fav,
 .modal-share {
   flex: none;
@@ -1693,12 +1694,14 @@ textarea {
 }
 
 .modal-close:hover,
+.modal-fs:hover,
 .modal-fav:hover,
 .modal-share:hover {
   transform: scale(1.08);
 }
 
 .modal-close:active,
+.modal-fs:active,
 .modal-fav:active,
 .modal-share:active {
   transform: scale(0.92);
@@ -1709,6 +1712,7 @@ textarea {
   border-color: var(--accent);
 }
 
+.modal-fs:hover,
 .modal-fav:hover,
 .modal-share:hover {
   border-color: var(--accent-strong);
@@ -1724,10 +1728,23 @@ textarea {
 }
 
 .modal-close svg,
+.modal-fs svg,
 .modal-fav svg,
 .modal-share svg {
   width: 20px;
   height: 20px;
+}
+
+.modal-fs .i-fs-off {
+  display: none;
+}
+
+.player-wrap.is-fullscreen .modal-fs .i-fs-on {
+  display: none;
+}
+
+.player-wrap.is-fullscreen .modal-fs .i-fs-off {
+  display: block;
 }
 
 .player-wrap {
@@ -3725,6 +3742,7 @@ textarea {
 }
 
 .player-wrap .modal-close,
+.player-wrap .modal-fs,
 .player-wrap .modal-fav,
 .player-wrap .modal-share {
   width: 40px;
@@ -3735,6 +3753,7 @@ textarea {
 }
 
 .player-wrap .modal-close:hover,
+.player-wrap .modal-fs:hover,
 .player-wrap .modal-fav:hover,
 .player-wrap .modal-share:hover {
   background: rgba(255, 255, 255, 0.16);
