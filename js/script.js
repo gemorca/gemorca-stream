@@ -1911,6 +1911,8 @@ let FILMS = [];
     document.body.classList.toggle("no-scroll", locked);
   }
 
+  window.addEventListener("gemorca:scroll-lock-sync", syncScrollLock);
+
   function openModal(film, options) {
     if (modalCloseTimer) {
       clearTimeout(modalCloseTimer);

@@ -676,7 +676,9 @@
     function openAdmin() {
         lastFocus = document.activeElement;
         modal.hidden = false;
+        document.documentElement.classList.add("no-scroll");
         document.body.classList.add("no-scroll");
+        window.dispatchEvent(new CustomEvent("gemorca:scroll-lock-sync"));
 
         pingServer();
         syncMaintenanceStatus();
@@ -787,7 +789,9 @@
     function closeAdmin() {
         hideAdminSplash(true);
         modal.hidden = true;
+        document.documentElement.classList.remove("no-scroll");
         document.body.classList.remove("no-scroll");
+        window.dispatchEvent(new CustomEvent("gemorca:scroll-lock-sync"));
         if (window.location.pathname === ADMIN_PATH && window.history && typeof window.history.replaceState === "function") {
             window.history.replaceState(null, "", "/");
         }
@@ -2007,7 +2011,9 @@
             }
             var meta = el("span", "admin-tmdb-item__meta");
             meta.appendChild(el("span", "admin-tmdb-item__title", r.judul || "(tanpa judul)"));
-            var sub = (r.type === "tv" ? "Serial" : "Film") + (r.tahun ? " • " + r.tahun : "");
+            var sub = (r.type === "tv" ? "Serial" : "Film")
+                + (r.tahun ? " • " + r.tahun : "")
+                + (r.judulAsli && r.judulAsli !== r.judul ? " • " + r.judulAsli : "");
             meta.appendChild(el("span", "admin-tmdb-item__sub", sub));
             btn.appendChild(meta);
             btn.addEventListener("click", function () {
