@@ -944,8 +944,18 @@ let FILMS = [];
     prevBtn.setAttribute("aria-label", "Halaman sebelumnya");
     prevBtn.innerHTML = PREV_ICON;
 
-    const status = makeEl("span", "page-status", "Hal " + state.page + " / " + totalPages);
-    status.setAttribute("aria-live", "polite");
+    const jumpWrap = makeEl("label", "page-jump");
+    const jumpSelect = document.createElement("select");
+    jumpSelect.className = "page-jump__select";
+    jumpSelect.setAttribute("aria-label", "Pilih halaman");
+    for (let p = 1; p <= totalPages; p++) {
+      const opt = document.createElement("option");
+      opt.value = String(p);
+      opt.textContent = "Hal " + p + " / " + totalPages;
+      if (p === state.page) opt.selected = true;
+      jumpSelect.appendChild(opt);
+    }
+    jumpWrap.appendChild(jumpSelect);
 
     const list = makeEl("div", "page-list");
     buildPageItems(state.page, totalPages).forEach((item) => {
@@ -970,7 +980,7 @@ let FILMS = [];
     nextBtn.setAttribute("aria-label", "Halaman berikutnya");
     nextBtn.innerHTML = NEXT_ICON;
 
-    pagination.replaceChildren(prevBtn, status, list, nextBtn);
+    pagination.replaceChildren(prevBtn, jumpWrap, list, nextBtn);
     pagination.hidden = false;
   }
 
@@ -2213,6 +2223,16 @@ let FILMS = [];
       const btn = e.target.closest("button[data-page]");
       if (!btn || btn.disabled) return;
       const next = Number(btn.dataset.page);
+      if (!Number.isFinite(next) || next === state.page) return;
+      state.page = next;
+      renderGrid();
+      const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      scrollToCatalog(calm);
+    });
+
+    pagination.addEventListener("change", (e) => {
+      if (!e.target.matches(".page-jump__select")) return;
+      const next = Number(e.target.value);
       if (!Number.isFinite(next) || next === state.page) return;
       state.page = next;
       renderGrid();

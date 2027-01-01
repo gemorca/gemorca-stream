@@ -1069,13 +1069,39 @@ textarea {
   display: none;
 }
 
-.page-status {
-  min-width: 6.5rem;
-  text-align: center;
-  color: var(--soft);
+.page-jump {
+  display: inline-flex;
+  align-items: center;
+}
+
+.page-jump__select {
+  height: 2.75rem;
+  min-width: 7.5rem;
+  padding: 0 2.1rem 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ba1ad' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 0.7rem center / 0.95rem;
+  color: var(--text);
+  font: inherit;
   font-size: 0.9rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.page-jump__select:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+  border-color: transparent;
+}
+
+.page-jump__select option {
+  background: var(--surface);
+  color: var(--text);
 }
 
 .page-btn {
@@ -1145,7 +1171,7 @@ textarea {
     gap: 0.45rem;
   }
 
-  .page-status {
+  .page-jump {
     display: none;
   }
 
