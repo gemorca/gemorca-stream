@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.gemorca.stream",
+        "sha256_cert_fingerprints": ["97:AE:05:A3:B6:2C:0E:0D:0A:D3:AB:F4:0B:15:E0:D8:B8:C2:7C:57:2D:D4:7F:03:FA:EC:E2:F4:1F:B9:D8:99"]
+      }
+    }]

@@ -9,12 +9,12 @@ export default async function handler(req, res) {
         const body =
             typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
         const { pin } = body;
-        const adminPin = process.env.ADMIN_PIN;
+        const adminPin = process.env.ADMIN_PASSWORD || process.env.ADMIN_PIN;
 
         if (!adminPin) {
             return res
                 .status(500)
-                .json({ ok: false, error: "ADMIN_PIN belum diatur di Vercel." });
+                .json({ ok: false, error: "Password admin belum diatur di Vercel." });
         }
 
         if (String(pin).trim() === String(adminPin).trim()) {
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
         } else {
             return res
                 .status(401)
-                .json({ ok: false, error: "PIN salah. Periksa lalu coba lagi." });
+                .json({ ok: false, error: "Password salah. Periksa lalu coba lagi." });
         }
     } catch (err) {
         return res

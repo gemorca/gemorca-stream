@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/panel-agil",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/film/:id",
+      "destination": "/api/share?id=:id"
+    }
+  ]
+}

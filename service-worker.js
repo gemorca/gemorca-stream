@@ -1,10 +1,10 @@
-const CACHE_NAME = "gemorca-film-v20";
+const CACHE_NAME = "gemorca-stream-v72";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./css/style.css?v=20",
-  "./js/script.js?v=20",
-  "./js/status.js?v=20",
+  "./css/style.css?v=67",
+  "./js/config.js?v=4",
+  "./js/script.js?v=56",
   "./manifest.json",
   "./assets/img/icon-192.png",
   "./assets/img/icon-512.png"
@@ -34,6 +34,29 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  const accept = req.headers.get("accept") || "";
+  const isCodeOrHtml =
+    req.mode === "navigate" ||
+    accept.includes("text/html") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js");
+
+  if (isCodeOrHtml) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(req).then((cached) => {
