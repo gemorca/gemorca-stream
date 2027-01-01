@@ -1885,6 +1885,22 @@ let FILMS = [];
     playSourceUrl(film, targetUrl);
   }
 
+  function syncScrollLock() {
+    const isVisible = (el) => !!(el && !el.hidden && !el.classList.contains("is-closing") && !el.classList.contains("is-leaving"));
+    const adminModal = $("#adminModal");
+    const maintOverlay = $("#maintenanceOverlay");
+    const splashEl = $("#splashScreen");
+    const locked =
+      isVisible(modal) ||
+      isVisible(soonModal) ||
+      isVisible(devModal) ||
+      isVisible(adminModal) ||
+      isVisible(maintOverlay) ||
+      isVisible(splashEl);
+    document.documentElement.classList.toggle("no-scroll", locked);
+    document.body.classList.toggle("no-scroll", locked);
+  }
+
   function openModal(film, options) {
     if (modalCloseTimer) {
       clearTimeout(modalCloseTimer);
@@ -1921,7 +1937,7 @@ let FILMS = [];
 
     modal.hidden = false;
     playerWrap.classList.add("ui-on");
-    document.body.classList.add("no-scroll");
+    syncScrollLock();
 
     const targetHash = "#film-" + encodeURIComponent(film.id);
     if (!film.segera && window.location.hash !== targetHash) {
@@ -1946,7 +1962,8 @@ let FILMS = [];
     exitFullscreen();
     teardownPlayer();
     renderHistory();
-    document.body.classList.remove("no-scroll");
+    modal.classList.add("is-closing");
+    syncScrollLock();
     if (window.location.hash.indexOf("#film-") === 0) {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
@@ -2055,14 +2072,14 @@ let FILMS = [];
     }
     syncSoonFavBtn();
     soonModal.hidden = false;
-    document.body.style.overflow = "hidden";
+    syncScrollLock();
     if (soonModalClose) soonModalClose.focus();
   }
 
   function closeSoonModal() {
     if (!soonModal || soonModal.hidden) return;
     soonModal.classList.add("is-closing");
-    if (modal.hidden && (!devModal || devModal.hidden)) document.body.style.overflow = "";
+    syncScrollLock();
     soonModalTimer = setTimeout(() => {
       soonModal.hidden = true;
       soonModal.classList.remove("is-closing");
@@ -2361,14 +2378,14 @@ let FILMS = [];
     }
     devModal.classList.remove("is-closing");
     devModal.hidden = false;
-    document.body.style.overflow = "hidden";
+    syncScrollLock();
     if (devModalClose) devModalClose.focus();
   }
 
   function closeDevModal() {
     if (!devModal || devModal.hidden) return;
     devModal.classList.add("is-closing");
-    if (modal.hidden) document.body.style.overflow = "";
+    syncScrollLock();
     devModalTimer = setTimeout(() => {
       devModal.hidden = true;
       devModal.classList.remove("is-closing");
@@ -3314,14 +3331,10 @@ let FILMS = [];
     if (devMaintBanner) devMaintBanner.hidden = !(isMaintenanceActive && dev && !preview);
 
     if (showOverlay) {
-      document.body.classList.add("no-scroll");
+      syncScrollLock();
       if (modal && !modal.hidden) closeModal();
     } else {
-      const adminOpen = $("#adminModal") && !$("#adminModal").hidden;
-      const playerOpen = modal && !modal.hidden;
-      if (!adminOpen && !playerOpen) {
-        document.body.classList.remove("no-scroll");
-      }
+      syncScrollLock();
     }
   }
 
@@ -3450,17 +3463,13 @@ let FILMS = [];
           cancelAnimationFrame(splashRaf);
           splashRaf = 0;
         }
-        const adminOpen = $("#adminModal") && !$("#adminModal").hidden;
-        const playerOpen = modal && !modal.hidden;
-        const maintOpen = maintOverlay && !maintOverlay.hidden;
-        if (!adminOpen && !playerOpen && !maintOpen) {
-          document.body.classList.remove("no-scroll");
-        }
         if (reduced) {
           splashEl.hidden = true;
+          syncScrollLock();
           return;
         }
         splashEl.classList.add("is-leaving");
+        syncScrollLock();
         setTimeout(() => {
           splashEl.hidden = true;
         }, 360);
